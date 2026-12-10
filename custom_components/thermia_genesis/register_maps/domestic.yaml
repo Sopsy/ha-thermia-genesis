@@ -1,0 +1,65 @@
+# Modbus-protocol-for-Genesis-platform-17.1-Calibra.pdf, pp. 8–10, 19:
+# System supply line temperature is listed as EM.
+system_supply_line_temperature:
+  enabled: false
+
+# Modbus-protocol-for-Genesis-platform-17.1-Calibra.pdf, p. 21 §6.2 (HGW).
+# The Atlas/Calibra user guide (BWCA01UG0202, p. 9) identifies Atlas with HGW.
+hgw_supply_line_temperature:
+  table: input
+  address: 45
+  features: [hot_gas_water_heater]
+  enabled: true
+  format: s16
+  scale: 100
+  device_class: temperature
+  unit: °C
+  state_class: measurement
+hgw_regulation_control_signal:
+  table: discrete
+  address: 223
+  category: diagnostic
+  features: [hot_gas_water_heater]
+  device_class: running
+
+# Additional input registers from the Thermia 17.1 address lists and subsystem tables.
+tap_water_valve_position_hgw_mix_valve_position:
+  table: input
+  address: 47
+  category: diagnostic
+  features: [hot_gas_water_heater]
+  enabled: true
+  unit: '%'
+  state_class: measurement
+current_smart_grid_mode:
+  table: input
+  address: 82
+  features: [smart_grid]
+  enabled: true
+  options:
+    1: evu
+    4: normal
+    5: comfort
+    6: boost
+
+# Additional discrete registers from the Thermia 17.1 address lists and subsystem tables.
+hgw_sensor_alarm:
+  table: discrete
+  address: 52
+  category: diagnostic
+  features: [hot_gas_water_heater]
+  device_class: problem
+brine_in_high_temperature_alarm:
+  table: discrete
+  address: 55
+  category: diagnostic
+  enabled: false
+  device_class: problem
+
+# Additional coil registers from the Thermia 17.1 address lists and subsystem tables.
+enable_hgw:
+  table: coil
+  address: 6
+  installer: true
+  category: config
+  features: [hot_gas_water_heater]

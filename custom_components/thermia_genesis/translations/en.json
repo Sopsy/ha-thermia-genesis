@@ -1,0 +1,2121 @@
+{
+  "title": "Thermia Genesis",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to a Thermia heat pump",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "profile": "Heat pump profile"
+        },
+        "data_description": {
+          "host": "The hostname or IP address of the heat pump's Modbus TCP interface.",
+          "port": "The TCP port of the heat pump's Modbus TCP interface (default 502).",
+          "profile": "Choose the register map that matches your heat pump family."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure the Thermia heat pump",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "profile": "Heat pump profile"
+        },
+        "data_description": {
+          "host": "The hostname or IP address of the heat pump's Modbus TCP interface.",
+          "port": "The TCP port of the heat pump's Modbus TCP interface (default 502).",
+          "profile": "Choose the register map that matches your heat pump family."
+        }
+      },
+      "features": {
+        "title": "Select installed features",
+        "description": "Choose the optional equipment and features used on this heat pump. Unselected subsystems stay hidden to keep the device clean, and you can change this anytime in Configure.",
+        "data": {
+          "installed_features": "Installed features"
+        },
+        "data_description": {
+          "installed_features": "Optional circuits, cooling, pool, meters, and accessory modules present on your system."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect to the heat pump over Modbus TCP.",
+      "invalid_host": "Enter a valid hostname or IP address.",
+      "unsupported_firmware": "The heat pump reports an unsupported Genesis firmware version.",
+      "invalid_controller_response": "The heat pump did not return a valid Modbus response.",
+      "controller_busy": "The heat pump is busy. Try again in a moment.",
+      "controller_error": "The heat pump rejected the Modbus request. Check that the address points to a Thermia Genesis controller."
+    },
+    "abort": {
+      "already_configured": "This Modbus endpoint is already configured.",
+      "reconfigure_successful": "The heat pump was reconfigured successfully.",
+      "endpoint_conflict": "Home Assistant is already using this Modbus endpoint with different connection settings."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Thermia Genesis options",
+        "data": {
+          "installed_features": "Installed features",
+          "installer_access": "Installer access",
+          "allow_writes": "Allow Modbus writes"
+        },
+        "data_description": {
+          "installed_features": "Optional circuits, cooling, pool, meters, and accessory modules exposed for this heat pump.",
+          "installer_access": "Hide installer settings, show them, or also allow changing them where supported. Changing them also requires Allow Modbus writes.",
+          "allow_writes": "Allow Home Assistant to change heat pump settings. When off, settings stay visible but changes are refused."
+        }
+      }
+    }
+  },
+  "selector": {
+    "profile": {
+      "options": {
+        "domestic": "Domestic (Atlas, Calibra series, Diplomat Inverter)",
+        "mega": "Mega and Mega E"
+      }
+    },
+    "installed_features": {
+      "options": {
+        "room_sensor": "Room temperature sensor",
+        "distribution_circuit_1": "Distribution circuit 1 (mixing valve 1)",
+        "distribution_circuit_2": "Distribution circuit 2 (mixing valve 2)",
+        "distribution_circuit_3": "Distribution circuit 3 (mixing valve 3)",
+        "distribution_circuit_4": "Distribution circuit 4 (mixing valve 4)",
+        "distribution_circuit_5": "Distribution circuit 5 (mixing valve 5)",
+        "passive_cooling": "Passive cooling",
+        "active_cooling": "Active cooling",
+        "pool": "Pool heating",
+        "buffer_tank": "Buffer tank",
+        "hot_gas_water_heater": "Hot gas water heating (HGW)",
+        "external_heater": "External additional heater",
+        "internal_immersion_heater": "Internal immersion heater (Mega S-E)",
+        "electric_meter": "Electric meter / current limiter",
+        "smart_grid": "Smart Grid / power control",
+        "external_brine_pump": "External brine / groundwater pump",
+        "secondary_units": "Secondary heat pumps (cascade)",
+        "tap_water_controller": "Tap water controller (TWC)",
+        "water_circulation": "Hot water circulation (WCS)",
+        "surplus_heat": "Surplus heat recovery",
+        "refrigerant_safety": "Refrigerant leak detector / safety module"
+      }
+    },
+    "installer_access": {
+      "options": {
+        "hidden": "Hidden",
+        "view_only": "View only",
+        "read_write": "Read and write where supported"
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "reset_all_alarms": {
+        "name": "Reset all alarms"
+      }
+    },
+    "sensor": {
+      "outdoor_temperature": {
+        "name": "Outdoor temperature"
+      },
+      "discharge_pipe_temperature": {
+        "name": "Discharge pipe temperature"
+      },
+      "condenser_in_temperature": {
+        "name": "Condenser inlet temperature"
+      },
+      "condenser_out_temperature": {
+        "name": "Condenser outlet temperature"
+      },
+      "brine_in_temperature": {
+        "name": "Brine inlet temperature"
+      },
+      "brine_out_temperature": {
+        "name": "Brine outlet temperature"
+      },
+      "system_supply_line_temperature": {
+        "name": "System supply temperature"
+      },
+      "system_return_line_temperature": {
+        "name": "System return temperature"
+      },
+      "system_supply_line_calculated_set_point": {
+        "name": "System supply temperature (target)"
+      },
+      "tap_water_top_temperature": {
+        "name": "Hot water temperature (top)"
+      },
+      "tap_water_lower_temperature": {
+        "name": "Hot water temperature (lower)"
+      },
+      "tap_water_weighted_temperature": {
+        "name": "Hot water temperature (weighted)"
+      },
+      "tap_water_operating_hours": {
+        "name": "Hot water run time"
+      },
+      "first_prioritised_demand": {
+        "name": "Top active demand",
+        "state": {
+          "manual_operation": "Manual operation",
+          "defrost": "Defrost",
+          "hot_water": "Hot water",
+          "heat": "Heat",
+          "active_cooling": "Active Cooling",
+          "pool": "Pool",
+          "anti_legionella": "Anti legionella",
+          "passive_cooling": "Passive Cooling",
+          "standby": "Standby",
+          "no_demand": "No demand",
+          "off": "OFF"
+        }
+      },
+      "compressor_speed": {
+        "name": "Compressor speed"
+      },
+      "compressor_current_gear": {
+        "name": "Compressor gear"
+      },
+      "condenser_circulation_pump_speed": {
+        "name": "Condenser pump speed"
+      },
+      "brine_circulation_pump_speed": {
+        "name": "Brine pump speed"
+      },
+      "compressor_operating_hours": {
+        "name": "Compressor run time"
+      },
+      "buffer_tank_temperature": {
+        "name": "Buffer tank temperature"
+      },
+      "buffer_tank_charge_set_point": {
+        "name": "Buffer tank charge setpoint"
+      },
+      "room_temperature_sensor": {
+        "name": "Room temperature"
+      },
+      "cooling_circuit_supply_line_temperature": {
+        "name": "Cooling circuit supply temperature"
+      },
+      "electric_meter_l1_power": {
+        "name": "Electric meter L1 power"
+      },
+      "electric_meter_l2_power": {
+        "name": "Electric meter L2 power"
+      },
+      "electric_meter_l3_power": {
+        "name": "Electric meter L3 power"
+      },
+      "electric_meter_kwh_total": {
+        "name": "Electric meter total energy"
+      },
+      "hgw_supply_line_temperature": {
+        "name": "HGW supply temperature"
+      },
+      "twc_supply_line_temperature": {
+        "name": "TWC supply temperature"
+      },
+      "twc_return_temperature": {
+        "name": "TWC return temperature"
+      },
+      "currently_running_all_running_demands_bit_field": {
+        "name": "Active demands",
+        "state": {
+          "manual_operation": "Manual operation",
+          "defrost": "Defrost",
+          "hot_water": "Hot water",
+          "heat": "Heat",
+          "active_cooling": "Active Cooling",
+          "pool": "Pool",
+          "anti_legionella": "Anti legionella",
+          "passive_cooling": "Passive Cooling",
+          "standby": "Standby",
+          "no_demand": "No demand",
+          "off": "OFF"
+        },
+        "state_attributes": {
+          "bitmask": {
+            "name": "Bitmask"
+          },
+          "active_demands": {
+            "name": "Active demands",
+            "state": {
+              "manual_operation": "Manual operation",
+              "defrost": "Defrost",
+              "hot_water": "Hot water",
+              "heat": "Heat",
+              "active_cooling": "Active Cooling",
+              "pool": "Pool",
+              "anti_legionella": "Anti legionella",
+              "passive_cooling": "Passive Cooling",
+              "standby": "Standby",
+              "no_demand": "No demand",
+              "off": "OFF"
+            }
+          }
+        }
+      },
+      "compressor_available_gears": {
+        "name": "Available compressor gears"
+      },
+      "external_additional_heater_current_demand": {
+        "name": "External additional heater demand"
+      },
+      "selected_heat_curve_system_supply_line": {
+        "name": "Selected system supply heat curve"
+      },
+      "heat_curve_x_coordinate_1_highest_outdoor_temperature": {
+        "name": "Heat curve X1 (highest outdoor temperature)"
+      },
+      "heat_curve_x_coordinate_2": {
+        "name": "Heat curve X2"
+      },
+      "heat_curve_x_coordinate_3": {
+        "name": "Heat curve X3"
+      },
+      "heat_curve_x_coordinate_4": {
+        "name": "Heat curve X4"
+      },
+      "heat_curve_x_coordinate_5": {
+        "name": "Heat curve X5"
+      },
+      "heat_curve_x_coordinate_6": {
+        "name": "Heat curve X6"
+      },
+      "heat_curve_x_coordinate_7_lowest_outdoor_temperature": {
+        "name": "Heat curve X7 (lowest outdoor temperature)"
+      },
+      "calculated_demand_heat": {
+        "name": "Calculated heat demand"
+      },
+      "external_brine_pump_control_brine_in_temperature": {
+        "name": "Brine inlet temperature (external pump control)"
+      },
+      "external_brine_pump_control_brine_out_temperature": {
+        "name": "Brine outlet temperature (external pump control)"
+      },
+      "external_brine_pump_control_pump_speed_in_percent": {
+        "name": "External brine pump speed"
+      },
+      "cooling_season_integral_value": {
+        "name": "Cooling season integral"
+      },
+      "mix_valve_1_supply_line_temperature": {
+        "name": "Mixing valve 1 supply temperature"
+      },
+      "mix_valve_1_position": {
+        "name": "Mixing valve 1 position"
+      },
+      "tap_water_valve_position_hgw_mix_valve_position": {
+        "name": "Hot water valve / HGW mixing valve position"
+      },
+      "hot_water_directional_valve_position": {
+        "name": "Hot water directional valve position"
+      },
+      "external_additional_heater_operating_hours": {
+        "name": "External additional heater operating hours"
+      },
+      "compressor_speed_percent": {
+        "name": "Compressor speed (%)"
+      },
+      "currently_running_second_prioritised_demand": {
+        "name": "Active demand 2",
+        "state": {
+          "manual_operation": "Manual operation",
+          "defrost": "Defrost",
+          "hot_water": "Hot water",
+          "heat": "Heat",
+          "active_cooling": "Active Cooling",
+          "pool": "Pool",
+          "anti_legionella": "Anti legionella",
+          "passive_cooling": "Passive Cooling",
+          "standby": "Standby",
+          "no_demand": "No demand",
+          "off": "OFF"
+        }
+      },
+      "currently_running_third_prioritised_demand": {
+        "name": "Active demand 3",
+        "state": {
+          "manual_operation": "Manual operation",
+          "defrost": "Defrost",
+          "hot_water": "Hot water",
+          "heat": "Heat",
+          "active_cooling": "Active Cooling",
+          "pool": "Pool",
+          "anti_legionella": "Anti legionella",
+          "passive_cooling": "Passive Cooling",
+          "standby": "Standby",
+          "no_demand": "No demand",
+          "off": "OFF"
+        }
+      },
+      "software_version_major": {
+        "name": "Software major version"
+      },
+      "software_version_minor": {
+        "name": "Software minor version"
+      },
+      "software_version_micro": {
+        "name": "Software micro version"
+      },
+      "compressor_temporarily_blocked_start_restriction_timer": {
+        "name": "Compressor start restriction timer"
+      },
+      "queued_demand_first_priority": {
+        "name": "Queued demand 1",
+        "state": {
+          "manual_operation": "Manual operation",
+          "defrost": "Defrost",
+          "hot_water": "Hot water",
+          "heat": "Heat",
+          "active_cooling": "Active Cooling",
+          "pool": "Pool",
+          "anti_legionella": "Anti legionella",
+          "passive_cooling": "Passive Cooling",
+          "standby": "Standby",
+          "no_demand": "No demand",
+          "off": "OFF"
+        }
+      },
+      "queued_demand_second_priority": {
+        "name": "Queued demand 2",
+        "state": {
+          "manual_operation": "Manual operation",
+          "defrost": "Defrost",
+          "hot_water": "Hot water",
+          "heat": "Heat",
+          "active_cooling": "Active Cooling",
+          "pool": "Pool",
+          "anti_legionella": "Anti legionella",
+          "passive_cooling": "Passive Cooling",
+          "standby": "Standby",
+          "no_demand": "No demand",
+          "off": "OFF"
+        }
+      },
+      "queued_demand_third_priority": {
+        "name": "Queued demand 3",
+        "state": {
+          "manual_operation": "Manual operation",
+          "defrost": "Defrost",
+          "hot_water": "Hot water",
+          "heat": "Heat",
+          "active_cooling": "Active Cooling",
+          "pool": "Pool",
+          "anti_legionella": "Anti legionella",
+          "passive_cooling": "Passive Cooling",
+          "standby": "Standby",
+          "no_demand": "No demand",
+          "off": "OFF"
+        }
+      },
+      "queued_demand_fourth_priority": {
+        "name": "Queued demand 4",
+        "state": {
+          "manual_operation": "Manual operation",
+          "defrost": "Defrost",
+          "hot_water": "Hot water",
+          "heat": "Heat",
+          "active_cooling": "Active Cooling",
+          "pool": "Pool",
+          "anti_legionella": "Anti legionella",
+          "passive_cooling": "Passive Cooling",
+          "standby": "Standby",
+          "no_demand": "No demand",
+          "off": "OFF"
+        }
+      },
+      "queued_demand_fifth_priority": {
+        "name": "Queued demand 5",
+        "state": {
+          "manual_operation": "Manual operation",
+          "defrost": "Defrost",
+          "hot_water": "Hot water",
+          "heat": "Heat",
+          "active_cooling": "Active Cooling",
+          "pool": "Pool",
+          "anti_legionella": "Anti legionella",
+          "passive_cooling": "Passive Cooling",
+          "standby": "Standby",
+          "no_demand": "No demand",
+          "off": "OFF"
+        }
+      },
+      "active_step_internal_immersion_heater": {
+        "name": "Internal immersion heater active step"
+      },
+      "electric_meter_l1_current": {
+        "name": "Electric meter L1 current"
+      },
+      "electric_meter_l2_current": {
+        "name": "Electric meter L2 current"
+      },
+      "electric_meter_l3_current": {
+        "name": "Electric meter L3 current"
+      },
+      "electric_meter_l1_0_voltage": {
+        "name": "Electric meter L1-0 voltage"
+      },
+      "electric_meter_l2_0_voltage": {
+        "name": "Electric meter L2-0 voltage"
+      },
+      "electric_meter_l3_0_voltage": {
+        "name": "Electric meter L3-0 voltage"
+      },
+      "electric_meter_l1_l2_voltage": {
+        "name": "Electric meter L1-L2 voltage"
+      },
+      "electric_meter_l2_l3_voltage": {
+        "name": "Electric meter L2-L3 voltage"
+      },
+      "electric_meter_l3_l1_voltage": {
+        "name": "Electric meter L3-L1 voltage"
+      },
+      "electric_meter_meter_value": {
+        "name": "Electric meter - meter value"
+      },
+      "current_smart_grid_mode": {
+        "name": "Current Smart Grid mode",
+        "state": {
+          "evu": "EVU",
+          "normal": "Normal",
+          "comfort": "Comfort",
+          "boost": "Boost"
+        }
+      },
+      "comfort_mode": {
+        "name": "Comfort mode",
+        "state": {
+          "evu": "EVU",
+          "normal": "Normal",
+          "comfort": "Comfort",
+          "boost": "Boost"
+        }
+      },
+      "wcs_valve_position": {
+        "name": "WCS valve position"
+      },
+      "twc_valve_position": {
+        "name": "TWC valve position"
+      },
+      "mix_valve_2_position": {
+        "name": "Mixing valve 2 position"
+      },
+      "mix_valve_3_position": {
+        "name": "Mixing valve 3 position"
+      },
+      "mix_valve_4_position": {
+        "name": "Mixing valve 4 position"
+      },
+      "mix_valve_5_position": {
+        "name": "Mixing valve 5 position"
+      },
+      "dew_point_room": {
+        "name": "Room dew point"
+      },
+      "cooling_supply_line_mix_valve_position": {
+        "name": "Cooling supply mixing valve position"
+      },
+      "surplus_heat_fan_speed": {
+        "name": "Surplus heat fan speed"
+      },
+      "pool_supply_line_mix_valve_position": {
+        "name": "Pool supply mixing valve position"
+      },
+      "wcs_return_line_temperature": {
+        "name": "WCS return temperature"
+      },
+      "twc_end_tank_temperature": {
+        "name": "TWC end tank temperature"
+      },
+      "mix_valve_2_supply_line_temperature": {
+        "name": "Mixing valve 2 supply temperature"
+      },
+      "mix_valve_3_supply_line_temperature": {
+        "name": "Mixing valve 3 supply temperature"
+      },
+      "mix_valve_4_supply_line_temperature": {
+        "name": "Mixing valve 4 supply temperature"
+      },
+      "cooling_circuit_return_line_temperature": {
+        "name": "Cooling circuit return temperature"
+      },
+      "cooling_tank_temperature": {
+        "name": "Cooling tank temperature"
+      },
+      "cooling_tank_return_line_temperature": {
+        "name": "Cooling tank return temperature"
+      },
+      "mix_valve_5_supply_line_temperature": {
+        "name": "Mixing valve 5 supply temperature"
+      },
+      "mix_valve_2_return_line_temperature": {
+        "name": "Mixing valve 2 return temperature"
+      },
+      "mix_valve_2_room_temperature": {
+        "name": "Mixing valve 2 room temperature"
+      },
+      "mix_valve_3_return_line_temperature": {
+        "name": "Mixing valve 3 return temperature"
+      },
+      "mix_valve_3_room_temperature": {
+        "name": "Mixing valve 3 room temperature"
+      },
+      "mix_valve_4_return_line_temperature": {
+        "name": "Mixing valve 4 return temperature"
+      },
+      "mix_valve_4_room_temperature": {
+        "name": "Mixing valve 4 room temperature"
+      },
+      "mix_valve_5_return_line_temperature": {
+        "name": "Mixing valve 5 return temperature"
+      },
+      "mix_valve_5_room_temperature": {
+        "name": "Mixing valve 5 room temperature"
+      },
+      "surplus_heat_return_line_temperature": {
+        "name": "Surplus heat return temperature"
+      },
+      "surplus_heat_supply_line_temperature": {
+        "name": "Surplus heat supply temperature"
+      },
+      "pool_supply_line_temperature": {
+        "name": "Pool supply temperature"
+      },
+      "pool_return_line_temperature": {
+        "name": "Pool return temperature"
+      },
+      "bubble_point_high_pressure_temperature": {
+        "name": "High-side bubble point temperature"
+      },
+      "dew_point_high_pressure_temperature": {
+        "name": "High-side dew point temperature"
+      },
+      "dew_point_low_pressure_temperature": {
+        "name": "Low-side dew point temperature"
+      },
+      "superheat_temperature": {
+        "name": "Superheat temperature"
+      },
+      "sub_cooling_temperature": {
+        "name": "Subcooling temperature"
+      },
+      "low_pressure_side_pressure_bar_g": {
+        "name": "Low-side gauge pressure"
+      },
+      "high_pressure_side_pressure_bar_g": {
+        "name": "High-side gauge pressure"
+      },
+      "liquid_line_temperature": {
+        "name": "Liquid line temperature"
+      },
+      "suction_gas_temperature": {
+        "name": "Suction gas temperature"
+      },
+      "heating_season_integral_value": {
+        "name": "Heating season integral"
+      },
+      "p_value_for_gear_shifting_and_demand_calculation": {
+        "name": "Gear shift and demand (P)"
+      },
+      "i_value_for_gear_shifting_and_demand_calculation": {
+        "name": "Gear shift and demand (I)"
+      },
+      "d_value_for_gear_shifting_and_demand_calculation": {
+        "name": "Gear shift and demand (D)"
+      },
+      "i_value_for_compressor_on_off_buffer_tank": {
+        "name": "I - value for compressor ON/OFF (Buffer tank)"
+      },
+      "p_value_for_compressor_on_off_buffer_tank": {
+        "name": "P - value for compressor ON/OFF (Buffer tank)"
+      },
+      "mix_valve_cooling_opening_degree": {
+        "name": "Mix valve cooling opening degree"
+      },
+      "desired_gear_for_tap_water": {
+        "name": "Hot water target gear"
+      },
+      "desired_gear_for_heating": {
+        "name": "Heating target gear"
+      },
+      "desired_gear_for_cooling": {
+        "name": "Cooling target gear"
+      },
+      "desired_gear_for_pool": {
+        "name": "Pool target gear"
+      },
+      "number_of_available_secondaries_genesis": {
+        "name": "Available Genesis secondaries"
+      },
+      "number_of_available_secondaries_legacy": {
+        "name": "Available legacy secondaries"
+      },
+      "total_distributed_gears_to_all_units": {
+        "name": "Total gears assigned across units"
+      },
+      "maximum_gear_out_of_all_the_currently_requested_gears": {
+        "name": "Highest requested gear"
+      },
+      "desired_temperature_distribution_circuit_mix_valve_1": {
+        "name": "Mixing valve 1 circuit target temperature"
+      },
+      "desired_temperature_distribution_circuit_mix_valve_2": {
+        "name": "Mixing valve 2 circuit target temperature"
+      },
+      "desired_temperature_distribution_circuit_mix_valve_3": {
+        "name": "Mixing valve 3 circuit target temperature"
+      },
+      "desired_temperature_distribution_circuit_mix_valve_4": {
+        "name": "Mixing valve 4 circuit target temperature"
+      },
+      "desired_temperature_distribution_circuit_mix_valve_5": {
+        "name": "Mixing valve 5 circuit target temperature"
+      },
+      "disconnect_hot_gas_end_tank": {
+        "name": "Disconnect hot gas end tank",
+        "state": {
+          "connected": "Connected",
+          "disconnected": "Disconnected"
+        }
+      },
+      "legacy_heat_pump_compressor_running_bit_field": {
+        "name": "Legacy heat pumps with compressor running",
+        "state_attributes": {
+          "bitmask": {
+            "name": "Bitmask"
+          },
+          "active_units": {
+            "name": "Active units"
+          }
+        }
+      },
+      "legacy_heat_pump_reporting_alarm_bit_field": {
+        "name": "Legacy heat pumps reporting an alarm",
+        "state_attributes": {
+          "bitmask": {
+            "name": "Bitmask"
+          },
+          "active_units": {
+            "name": "Active units"
+          }
+        }
+      },
+      "legacy_heat_pump_start_signal_bit_field": {
+        "name": "Legacy heat pumps with start signal",
+        "state_attributes": {
+          "bitmask": {
+            "name": "Bitmask"
+          },
+          "active_units": {
+            "name": "Active units"
+          }
+        }
+      },
+      "legacy_heat_pump_tap_water_signal_bit_field": {
+        "name": "Legacy heat pumps with hot water signal",
+        "state_attributes": {
+          "bitmask": {
+            "name": "Bitmask"
+          },
+          "active_units": {
+            "name": "Active units"
+          }
+        }
+      },
+      "current_power_output_of_the_heat_pump_unit": {
+        "name": "Heat pump power output"
+      },
+      "current_consumed_power_of_the_heat_pump_unit": {
+        "name": "Heat pump power consumption"
+      },
+      "geothermal_power": {
+        "name": "Geothermal power input"
+      },
+      "delivered_energy_heat": {
+        "name": "Delivered energy (heat)"
+      },
+      "delivered_energy_cooling": {
+        "name": "Delivered energy (cooling)"
+      },
+      "delivered_energy_hot_water": {
+        "name": "Delivered energy (hot water)"
+      },
+      "delivered_energy_pool": {
+        "name": "Delivered energy (pool)"
+      },
+      "delivered_energy_combined": {
+        "name": "Delivered energy (combined)"
+      },
+      "consumed_energy_heat": {
+        "name": "Consumed electricity (heat)"
+      },
+      "consumed_energy_cooling": {
+        "name": "Consumed electricity (cooling)"
+      },
+      "consumed_energy_hot_water": {
+        "name": "Consumed electricity (hot water)"
+      },
+      "consumed_energy_pool": {
+        "name": "Consumed electricity (pool)"
+      },
+      "consumed_energy_combined": {
+        "name": "Consumed electricity (combined)"
+      },
+      "natural_source_energy_heat": {
+        "name": "Natural source energy (heat)"
+      },
+      "natural_source_energy_hot_water": {
+        "name": "Natural source energy (hot water)"
+      },
+      "natural_source_energy_pool": {
+        "name": "Natural source energy (pool)"
+      },
+      "natural_source_energy_combined": {
+        "name": "Natural source energy (combined)"
+      },
+      "realtime_cop": {
+        "name": "COP Real-time"
+      },
+      "daily_cop_heat": {
+        "name": "COP Daily (heat)"
+      },
+      "daily_cop_cooling": {
+        "name": "COP Daily (cooling)"
+      },
+      "daily_cop_hot_water": {
+        "name": "COP Daily (hot water)"
+      },
+      "daily_cop_pool": {
+        "name": "COP Daily (pool)"
+      },
+      "daily_cop_combined": {
+        "name": "COP Daily (combined)"
+      },
+      "monthly_cop_heat": {
+        "name": "COP 30-day (heat)"
+      },
+      "monthly_cop_cooling": {
+        "name": "COP 30-day (cooling)"
+      },
+      "monthly_cop_hot_water": {
+        "name": "COP 30-day (hot water)"
+      },
+      "monthly_cop_pool": {
+        "name": "COP 30-day (pool)"
+      },
+      "monthly_cop_combined": {
+        "name": "COP 30-day (combined)"
+      },
+      "yearly_cop_heat": {
+        "name": "COP 365-day (heat)"
+      },
+      "yearly_cop_cooling": {
+        "name": "COP 365-day (cooling)"
+      },
+      "yearly_cop_hot_water": {
+        "name": "COP 365-day (hot water)"
+      },
+      "yearly_cop_pool": {
+        "name": "COP 365-day (pool)"
+      },
+      "yearly_cop_combined": {
+        "name": "COP 365-day (combined)"
+      },
+      "alarm": {
+        "name": "Alarm",
+        "state": {
+          "none": "No alarms",
+          "high_pressure_switch_alarm": "High pressure switch alarm",
+          "low_pressure_level_alarm": "Low pressure level alarm",
+          "high_discharge_pipe_temperature_alarm": "High discharge pipe temperature alarm",
+          "discharge_pipe_sensor_alarm": "Discharge pipe sensor alarm",
+          "liquid_line_sensor_alarm": "Liquid line sensor alarm",
+          "suction_gas_sensor_alarm": "Suction gas sensor alarm",
+          "flow_pressure_switch_alarm": "Flow/pressure switch alarm",
+          "power_input_phase_detection_alarm": "Power input phase detection alarm",
+          "inverter_unit_alarm": "Inverter unit alarm",
+          "system_supply_low_temperature_alarm": "Low supply temperature alarm",
+          "compressor_low_speed_alarm": "Compressor low speed alarm",
+          "low_super_heat_alarm": "Low super heat alarm",
+          "pressure_ratio_out_of_range_alarm": "Pressure ratio out of range alarm",
+          "compressor_pressure_outside_envelope_alarm": "Compressor pressure outside envelope alarm",
+          "brine_temperature_out_of_range_alarm": "Brine temperature out of range alarm",
+          "brine_in_sensor_alarm": "Brine inlet sensor alarm",
+          "brine_out_sensor_alarm": "Brine outlet sensor alarm",
+          "condenser_in_sensor_alarm": "Condenser in sensor alarm",
+          "condenser_out_sensor_alarm": "Condenser out sensor alarm",
+          "outdoor_sensor_alarm": "Outdoor sensor alarm",
+          "system_supply_line_sensor_alarm": "Supply temperature sensor alarm",
+          "mix_valve_1_supply_line_sensor_alarm": "Mix valve 1 supply line sensor alarm",
+          "mix_valve_2_supply_line_sensor_alarm": "Mix valve 2 supply line sensor alarm",
+          "mix_valve_3_supply_line_sensor_alarm": "Mix valve 3 supply line sensor alarm",
+          "mix_valve_4_supply_line_sensor_alarm": "Mix valve 4 supply line sensor alarm",
+          "mix_valve_5_supply_line_sensor_alarm": "Mix valve 5 supply line sensor alarm",
+          "wcs_return_line_sensor_alarm": "WCS return line sensor alarm",
+          "twc_supply_line_sensor_alarm": "TWC supply line sensor alarm",
+          "cooling_tank_sensor_alarm": "Cooling tank sensor alarm",
+          "cooling_supply_line_sensor_alarm": "Cooling supply line sensor alarm",
+          "cooling_circuit_return_line_sensor_alarm": "Cooling circuit return line sensor alarm",
+          "brine_delta_out_of_range_alarm": "Brine delta out of range alarm",
+          "tap_water_mid_sensor_alarm": "Hot water sensor alarm (middle)",
+          "twc_circulation_return_sensor_alarm": "TWC circulation return sensor alarm",
+          "hgw_sensor_alarm": "HGW sensor alarm",
+          "brine_in_high_temperature_alarm": "Brine in high temperature alarm",
+          "brine_in_low_temperature_alarm": "Brine in low temperature alarm",
+          "brine_out_low_temperature_alarm": "Brine out low temperature alarm",
+          "twc_circulation_return_low_temperature_alarm": "TWC circulation return low temperature alarm",
+          "twc_supply_low_temperature_alarm": "TWC supply low temperature alarm",
+          "mix_valve_1_supply_temperature_deviation_alarm": "Mix valve 1 supply temperature deviation alarm",
+          "mix_valve_2_supply_temperature_deviation_alarm": "Mix valve 2 supply temperature deviation alarm",
+          "mix_valve_3_supply_temperature_deviation_alarm": "Mix valve 3 supply temperature deviation alarm",
+          "mix_valve_4_supply_temperature_deviation_alarm": "Mix valve 4 supply temperature deviation alarm",
+          "mix_valve_5_supply_temperature_deviation_alarm": "Mix valve 5 supply temperature deviation alarm",
+          "wcs_return_line_temperature_deviation_alarm": "WCS return line temperature deviation alarm",
+          "cooling_circuit_supply_line_temperature_deviation_alarm": "Cooling circuit supply line temperature deviation alarm",
+          "cooling_tank_temperature_deviation_alarm": "Cooling tank temperature deviation alarm",
+          "surplus_heat_temperature_deviation_alarm": "Surplus heat temperature deviation alarm",
+          "humidity_room_sensor_alarm": "Humidity room sensor alarm",
+          "surplus_heat_supply_line_sensor_alarm": "Surplus heat supply line sensor alarm",
+          "surplus_heat_return_line_sensor_alarm": "Surplus heat return line sensor alarm",
+          "cooling_tank_return_line_sensor_alarm": "Cooling tank return line sensor alarm",
+          "temperature_room_sensor_alarm": "Temperature room sensor alarm",
+          "inverter_unit_communication_alarm": "Inverter unit communication alarm",
+          "pool_return_line_sensor_alarm": "Pool return line sensor alarm",
+          "tap_water_end_tank_sensor_alarm": "Hot water sensor alarm (end tank)",
+          "genesis_secondary_unit_alarm_this_specific_secondary_unit_can_t_communicate_with_the_primary": "Genesis secondary unit alarm - this specific secondary unit can't communicate with the primary",
+          "primary_unit_alarm_the_primary_has_detected_other_primary": "Primary unit alarm: Another primary detected",
+          "primary_unit_alarm_the_primary_has_not_detected_all_secondary_units": "Primary unit alarm: Secondary units missing",
+          "tap_water_top_sensor_alarm": "Hot water sensor alarm (top)",
+          "external_alarm_input": "External alarm input",
+          "refrigerant_safety_module_internal_failure_10248": "Refrigerant safety module internal failure (10248)",
+          "refrigerant_safety_module_internal_failure_10249": "Refrigerant safety module internal failure (10249)",
+          "ventilation_test_failed_pressure_sensor_triggered_prior_to_started_test": "Ventilation test failed (pressure sensor triggered early)",
+          "ventilation_test_failed_pressure_sensor_did_not_trigger_during_the_test": "Ventilation test failed (pressure sensor did not trigger)",
+          "refrigerant_leakage_detected": "Refrigerant leakage detected",
+          "refrigerant_leakage_sensor_failure": "Refrigerant leakage sensor failure",
+          "refrigerant_safety_module_communication_error": "Refrigerant safety module communication error",
+          "ventilation_test_failed": "Ventilation test failed",
+          "legacy_heat_pump_reporting_alarm_bit_field": "Legacy heat pumps reporting an alarm",
+          "primary_unit_alarm_the_combined_output_of_all_class_d_alarms": "Genesis secondaries with a Class D alarm",
+          "primary_unit_alarm_the_primary_unit_has_lost_communication_with_one_or_more_genesis_secondaries": "Genesis secondaries with lost communication",
+          "primary_unit_alarm_class_a_alarm_detected_on_the_genesis_secondary_heat_pump_unit": "Genesis secondaries with a Class A alarm",
+          "primary_unit_alarm_class_b_alarm_detected_on_the_genesis_secondary_heat_pump_unit": "Genesis secondaries with a Class B alarm",
+          "primary_unit_alarm_the_combined_output_of_all_class_e_alarms": "Legacy heat pumps with a Class E alarm",
+          "primary_unit_alarm_general_legacy_heat_pump_alarm": "Legacy heat pumps with a general alarm",
+          "primary_unit_alarm_the_primary_unit_can_not_communicate_with_the_corresponding_expansion_card_for_the_legacy_heat_pump": "Legacy heat pumps with lost expansion card communication",
+          "other": "Other alarm (see the heat pump display)"
+        },
+        "state_attributes": {
+          "active_alarms": {
+            "name": "Active alarms"
+          }
+        }
+      },
+      "primary_unit_alarm_the_combined_output_of_all_class_d_alarms": {
+        "name": "Genesis secondaries with a Class D alarm",
+        "state_attributes": {
+          "bitmask": {
+            "name": "Bitmask"
+          },
+          "active_units": {
+            "name": "Active units"
+          }
+        }
+      },
+      "primary_unit_alarm_the_primary_unit_has_lost_communication_with_one_or_more_genesis_secondaries": {
+        "name": "Genesis secondaries with lost communication",
+        "state_attributes": {
+          "bitmask": {
+            "name": "Bitmask"
+          },
+          "active_units": {
+            "name": "Active units"
+          }
+        }
+      },
+      "primary_unit_alarm_class_a_alarm_detected_on_the_genesis_secondary_heat_pump_unit": {
+        "name": "Genesis secondaries with a Class A alarm",
+        "state_attributes": {
+          "bitmask": {
+            "name": "Bitmask"
+          },
+          "active_units": {
+            "name": "Active units"
+          }
+        }
+      },
+      "primary_unit_alarm_class_b_alarm_detected_on_the_genesis_secondary_heat_pump_unit": {
+        "name": "Genesis secondaries with a Class B alarm",
+        "state_attributes": {
+          "bitmask": {
+            "name": "Bitmask"
+          },
+          "active_units": {
+            "name": "Active units"
+          }
+        }
+      },
+      "primary_unit_alarm_the_combined_output_of_all_class_e_alarms": {
+        "name": "Legacy heat pumps with a Class E alarm",
+        "state_attributes": {
+          "bitmask": {
+            "name": "Bitmask"
+          },
+          "active_units": {
+            "name": "Active units"
+          }
+        }
+      },
+      "primary_unit_alarm_general_legacy_heat_pump_alarm": {
+        "name": "Legacy heat pumps with a general alarm",
+        "state_attributes": {
+          "bitmask": {
+            "name": "Bitmask"
+          },
+          "active_units": {
+            "name": "Active units"
+          }
+        }
+      },
+      "primary_unit_alarm_the_primary_unit_can_not_communicate_with_the_corresponding_expansion_card_for_the_legacy_heat_pump": {
+        "name": "Legacy heat pumps with lost expansion card communication",
+        "state_attributes": {
+          "bitmask": {
+            "name": "Bitmask"
+          },
+          "active_units": {
+            "name": "Active units"
+          }
+        }
+      },
+      "control_software_version_major": {
+        "name": "Control software major version"
+      },
+      "control_software_version_minor": {
+        "name": "Control software minor version"
+      },
+      "control_software_version_micro": {
+        "name": "Control software micro version"
+      },
+      "expansion_valve_opening_degree": {
+        "name": "Expansion valve opening"
+      },
+      "inverter_temperature": {
+        "name": "Inverter temperature"
+      },
+      "ventilation_test_status": {
+        "name": "Ventilation test status",
+        "state": {
+          "no_recorded_test": "No recorded test",
+          "not_initiated": "Not initiated",
+          "ventilation_test_in_progress": "Ventilation test in progress",
+          "latest_ventilation_test_was_successful": "Latest ventilation test was successful",
+          "latest_ventilation_test_failed": "Latest ventilation test failed"
+        }
+      },
+      "surplus_heat_mixing_valve_position": {
+        "name": "Surplus heat mixing valve position"
+      },
+      "distribution_circuit_2_humidity": {
+        "name": "Distribution circuit 2 humidity"
+      },
+      "distribution_circuit_3_humidity": {
+        "name": "Distribution circuit 3 humidity"
+      },
+      "distribution_circuit_4_humidity": {
+        "name": "Distribution circuit 4 humidity"
+      },
+      "distribution_circuit_5_humidity": {
+        "name": "Distribution circuit 5 humidity"
+      },
+      "enabled_immersion_heater": {
+        "name": "Immersion heater enable setting",
+        "state": {
+          "disable_immersion_heater": "Disable immersion heater",
+          "internal_immersion_heater_enabled": "Internal immersion heater enabled"
+        }
+      }
+    },
+    "select": {
+      "operational_mode": {
+        "name": "Operating mode",
+        "state": {
+          "off": "OFF",
+          "standby": "Standby",
+          "auto": "ON/Auto"
+        }
+      },
+      "outdoor_temperature_source": {
+        "name": "Outdoor temperature source",
+        "state": {
+          "designated_pt1000_sensor": "Designated PT1000 sensor",
+          "bms_register": "BMS register"
+        }
+      },
+      "desired_power_consumption_control_control_mode": {
+        "name": "Desired Power Consumption Control, control mode",
+        "state": {
+          "normal": "Normal",
+          "load_up_or_power_limit": "Load-Up (SG-Ready) / Power Limit (PL/LU)",
+          "evu_or_load_up": "EVU (SG-Ready) / Load-Up (PL/LU)",
+          "boost_or_power_limit": "Boost (SG-Ready) / Power Limit (PL/LU)"
+        }
+      },
+      "selected_mode_for_mixing_valve_1": {
+        "name": "Mixing valve 1 mode",
+        "state": {
+          "heat": "Heat",
+          "cool": "Cool",
+          "auto": "Auto"
+        }
+      },
+      "enabled_immersion_heater": {
+        "name": "Immersion heater enable setting",
+        "state": {
+          "disable_immersion_heater": "Disable immersion heater",
+          "internal_immersion_heater_enabled": "Internal immersion heater enabled"
+        }
+      },
+      "selected_mode_for_mixing_valve_2": {
+        "name": "Mixing valve 2 mode",
+        "state": {
+          "heat": "Heat",
+          "cool": "Cool",
+          "auto": "Auto"
+        }
+      },
+      "selected_mode_for_mixing_valve_3": {
+        "name": "Mixing valve 3 mode",
+        "state": {
+          "heat": "Heat",
+          "cool": "Cool",
+          "auto": "Auto"
+        }
+      },
+      "selected_mode_for_mixing_valve_4": {
+        "name": "Mixing valve 4 mode",
+        "state": {
+          "heat": "Heat",
+          "cool": "Cool",
+          "auto": "Auto"
+        }
+      },
+      "selected_mode_for_mixing_valve_5": {
+        "name": "Mixing valve 5 mode",
+        "state": {
+          "heat": "Heat",
+          "cool": "Cool",
+          "auto": "Auto"
+        }
+      }
+    },
+    "switch": {
+      "enable_fixed_system_supply_set_point": {
+        "name": "Enable fixed system supply setpoint"
+      },
+      "enable_external_additional_heater": {
+        "name": "Enable external additional heater"
+      },
+      "enable_flow_switch_pressure_switch": {
+        "name": "Enable flow switch/pressure switch"
+      },
+      "enable_tap_water": {
+        "name": "Enable hot water"
+      },
+      "enable_heat": {
+        "name": "Enable heating"
+      },
+      "enable_active_cooling": {
+        "name": "Enable active cooling"
+      },
+      "enable_mix_valve_1": {
+        "name": "Enable mixing valve 1"
+      },
+      "enable_hot_gas_pump": {
+        "name": "Enable hot gas pump"
+      },
+      "enable_brine_out_monitoring": {
+        "name": "Enable brine outlet monitoring"
+      },
+      "enable_brine_pump_continuous_operation": {
+        "name": "Run brine pump continuously"
+      },
+      "enable_system_circulation_pump": {
+        "name": "Enable system circulation pump"
+      },
+      "enable_additional_heater_only_no_compressor": {
+        "name": "Additional heater only (no compressor)"
+      },
+      "enable_current_limitation": {
+        "name": "Enable current limiting"
+      },
+      "enable_pool": {
+        "name": "Enable pool"
+      },
+      "enable_external_additional_heater_for_pool": {
+        "name": "Enable pool external heater"
+      },
+      "enable_passive_cooling": {
+        "name": "Enable passive cooling"
+      },
+      "enable_variable_speed_mode_for_condenser_pump": {
+        "name": "Enable variable condenser pump speed"
+      },
+      "enable_variable_speed_mode_for_brine_pump": {
+        "name": "Enable variable brine pump speed"
+      },
+      "enable_outdoor_temp_dependent_for_cooling_with_mixing_valve_1": {
+        "name": "Mixing valve 1 cooling by outdoor temperature"
+      },
+      "enable_internal_brine_pump_to_start_when_cooling_is_active_for_mixing_valve_1": {
+        "name": "Start internal brine pump with mixing valve 1 cooling"
+      },
+      "enable_outdoor_temp_dependent_for_external_heater": {
+        "name": "External heater control by outdoor temperature"
+      },
+      "enable_brine_in_monitoring": {
+        "name": "Enable brine inlet monitoring"
+      },
+      "enable_evaporator_freeze_protection": {
+        "name": "Enable evaporator freeze protection"
+      },
+      "enable_continuous_operation_mode_for_condenser_pump": {
+        "name": "Run condenser pump continuously"
+      },
+      "allow_current_limiter_to_restrict_external_additional_heater": {
+        "name": "Allow current limiter to restrict external additional heater"
+      },
+      "allow_current_limiter_to_restrict_secondary_heat_pump_units": {
+        "name": "Allow current limiter to restrict secondary heat pumps"
+      },
+      "enable_hgw": {
+        "name": "Enable HGW"
+      },
+      "enable_twc": {
+        "name": "Enable TWC"
+      },
+      "enable_wcs": {
+        "name": "Enable WCS"
+      },
+      "enable_mix_valve_2": {
+        "name": "Enable mixing valve 2"
+      },
+      "enable_mix_valve_3": {
+        "name": "Enable mixing valve 3"
+      },
+      "enable_mix_valve_4": {
+        "name": "Enable mixing valve 4"
+      },
+      "enable_mix_valve_5": {
+        "name": "Enable mixing valve 5"
+      },
+      "enable_dew_point_calculation": {
+        "name": "Enable dew point calculation"
+      },
+      "enable_surplus_heat_chiller_no_borehole": {
+        "name": "Enable surplus heat, chiller (no borehole)"
+      },
+      "enable_surplus_heat_borehole_no_chiller": {
+        "name": "Enable surplus heat, borehole (no chiller)"
+      },
+      "enable_outdoor_temp_dependent_for_cooling_with_mixing_valve_2": {
+        "name": "Mixing valve 2 cooling by outdoor temperature"
+      },
+      "enable_dew_point_calculation_on_mixing_valve_2": {
+        "name": "Mixing valve 2 dew point calculation"
+      },
+      "enable_outdoor_temp_dependent_for_heating_with_mixing_valve_2": {
+        "name": "Mixing valve 2 heating by outdoor temperature"
+      },
+      "enable_outdoor_temp_dependent_for_cooling_with_mixing_valve_3": {
+        "name": "Mixing valve 3 cooling by outdoor temperature"
+      },
+      "enable_dew_point_calculation_on_mixing_valve_3": {
+        "name": "Mixing valve 3 dew point calculation"
+      },
+      "enable_outdoor_temp_dependent_for_heating_with_mixing_valve_3": {
+        "name": "Mixing valve 3 heating by outdoor temperature"
+      },
+      "enable_outdoor_temp_dependent_for_cooling_with_mixing_valve_4": {
+        "name": "Mixing valve 4 cooling by outdoor temperature"
+      },
+      "enable_dew_point_calculation_on_mixing_valve_4": {
+        "name": "Mixing valve 4 dew point calculation"
+      },
+      "enable_outdoor_temp_dependent_for_heating_with_mixing_valve_4": {
+        "name": "Mixing valve 4 heating by outdoor temperature"
+      },
+      "enable_outdoor_temp_dependent_for_cooling_with_mixing_valve_5": {
+        "name": "Mixing valve 5 cooling by outdoor temperature"
+      },
+      "enable_dew_point_calculation_on_mixing_valve_5": {
+        "name": "Mixing valve 5 dew point calculation"
+      },
+      "enable_outdoor_temp_dependent_for_heating_with_mixing_valve_5": {
+        "name": "Mixing valve 5 heating by outdoor temperature"
+      },
+      "enable_internal_brine_pump_to_start_when_cooling_is_active_for_mixing_valve_2": {
+        "name": "Start internal brine pump with mixing valve 2 cooling"
+      },
+      "enable_internal_brine_pump_to_start_when_cooling_is_active_for_mixing_valve_3": {
+        "name": "Start internal brine pump with mixing valve 3 cooling"
+      },
+      "enable_internal_brine_pump_to_start_when_cooling_is_active_for_mixing_valve_4": {
+        "name": "Start internal brine pump with mixing valve 4 cooling"
+      },
+      "enable_internal_brine_pump_to_start_when_cooling_is_active_for_mixing_valve_5": {
+        "name": "Start internal brine pump with mixing valve 5 cooling"
+      },
+      "external_brine_pump_control_enable_delta_control": {
+        "name": "External brine pump temperature difference control"
+      },
+      "external_brine_pump_control_intermediate_heat_exchanger": {
+        "name": "External brine pump control - Intermediate heat exchanger"
+      }
+    },
+    "number": {
+      "comfort_wheel_setting": {
+        "name": "Comfort wheel"
+      },
+      "fixed_system_supply_set_point": {
+        "name": "Fixed system supply setpoint"
+      },
+      "brine_in_high_alarm_limit": {
+        "name": "Brine inlet high alarm limit"
+      },
+      "brine_in_low_alarm_limit": {
+        "name": "Brine inlet low alarm limit"
+      },
+      "brine_out_low_alarm_limit": {
+        "name": "Brine outlet low alarm limit"
+      },
+      "max_limitation_set_point_curve_radiator": {
+        "name": "Maximum supply temperature"
+      },
+      "min_limitation_set_point_curve_radiator": {
+        "name": "Minimum supply temperature"
+      },
+      "set_point_heat_curve_y_coordinate_1_highest_outdoor_temperature": {
+        "name": "Heat curve Y1 setpoint (highest outdoor temperature)"
+      },
+      "set_point_heat_curve_y_coordinate_2": {
+        "name": "Heat curve Y2 setpoint"
+      },
+      "set_point_heat_curve_y_coordinate_3": {
+        "name": "Heat curve Y3 setpoint"
+      },
+      "set_point_heat_curve_y_coordinate_4": {
+        "name": "Heat curve Y4 setpoint"
+      },
+      "set_point_heat_curve_y_coordinate_5": {
+        "name": "Heat curve Y5 setpoint"
+      },
+      "set_point_heat_curve_y_coordinate_6": {
+        "name": "Heat curve Y6 setpoint"
+      },
+      "set_point_heat_curve_y_coordinate_7_lowest_outdoor_temperature": {
+        "name": "Heat curve Y7 setpoint (lowest outdoor temperature)"
+      },
+      "heating_season_stop_temperature": {
+        "name": "Heating season stop temperature"
+      },
+      "start_temperature_tap_water": {
+        "name": "Hot water start temperature"
+      },
+      "stop_temperature_tap_water": {
+        "name": "Hot water stop temperature"
+      },
+      "minimum_allowed_gear_in_heating": {
+        "name": "Heating minimum gear"
+      },
+      "maximum_allowed_gear_in_heating": {
+        "name": "Heating maximum gear"
+      },
+      "maximum_allowed_gear_in_tap_water": {
+        "name": "Hot water maximum gear"
+      },
+      "minimum_allowed_gear_in_tap_water": {
+        "name": "Hot water minimum gear"
+      },
+      "cooling_mix_valve_set_point": {
+        "name": "Cooling mixing valve setpoint"
+      },
+      "cooling_supply_line_mix_valve_lowest_allowed_opening_degree": {
+        "name": "Cooling supply mixing valve minimum opening"
+      },
+      "cooling_supply_line_mix_valve_highest_allowed_opening_degree": {
+        "name": "Cooling supply mixing valve maximum opening"
+      },
+      "pool_charge_set_point": {
+        "name": "Pool charge setpoint"
+      },
+      "gear_shift_delay_heating": {
+        "name": "Heating gear shift delay"
+      },
+      "gear_shift_delay_pool": {
+        "name": "Pool gear shift delay"
+      },
+      "gear_shift_delay_cooling": {
+        "name": "Cooling gear shift delay"
+      },
+      "brine_max_delta_limit": {
+        "name": "Maximum brine temperature difference"
+      },
+      "external_additional_heater_start_pid_sum": {
+        "name": "External heater start threshold (PID sum)"
+      },
+      "condenser_pump_lowest_allowed_speed": {
+        "name": "Condenser pump minimum speed"
+      },
+      "brine_pump_lowest_allowed_speed": {
+        "name": "Brine pump minimum speed"
+      },
+      "external_additional_heater_stop_pid_sum": {
+        "name": "External heater stop threshold (PID sum)"
+      },
+      "condenser_pump_highest_allowed_speed": {
+        "name": "Condenser pump maximum speed"
+      },
+      "brine_pump_highest_allowed_speed": {
+        "name": "Brine pump maximum speed"
+      },
+      "condenser_pump_standby_speed": {
+        "name": "Condenser pump standby speed"
+      },
+      "brine_pump_standby_speed": {
+        "name": "Brine pump standby speed"
+      },
+      "minimum_allowed_gear_in_pool": {
+        "name": "Pool minimum gear"
+      },
+      "maximum_allowed_gear_in_pool": {
+        "name": "Pool maximum gear"
+      },
+      "minimum_allowed_gear_in_cooling": {
+        "name": "Cooling minimum gear"
+      },
+      "maximum_allowed_gear_in_cooling": {
+        "name": "Cooling maximum gear"
+      },
+      "start_temp_for_cooling": {
+        "name": "Cooling start temperature"
+      },
+      "stop_temp_for_cooling": {
+        "name": "Cooling stop temperature"
+      },
+      "min_limitation_set_point_curve_radiator_mix_valve_1": {
+        "name": "Mixing valve 1 minimum supply temperature"
+      },
+      "max_limitation_set_point_curve_radiator_mix_valve_1": {
+        "name": "Mixing valve 1 maximum supply temperature"
+      },
+      "set_point_curve_y_coordinate_1_mix_valve_1_highest_outdoor_temperature": {
+        "name": "Mixing valve 1 curve Y1 setpoint (highest outdoor temperature)"
+      },
+      "set_point_curve_y_coordinate_2_mix_valve_1": {
+        "name": "Mixing valve 1 curve Y2 setpoint"
+      },
+      "set_point_curve_y_coordinate_3_mix_valve_1": {
+        "name": "Mixing valve 1 curve Y3 setpoint"
+      },
+      "set_point_curve_y_coordinate_4_mix_valve_1": {
+        "name": "Mixing valve 1 curve Y4 setpoint"
+      },
+      "set_point_curve_y_coordinate_5_mix_valve_1": {
+        "name": "Mixing valve 1 curve Y5 setpoint"
+      },
+      "set_point_curve_y_coordinate_6_mix_valve_1": {
+        "name": "Mixing valve 1 curve Y6 setpoint"
+      },
+      "set_point_curve_y_coordinate_7_mix_valve_1_lowest_outdoor_temperature": {
+        "name": "Mixing valve 1 curve Y7 setpoint (lowest outdoor temperature)"
+      },
+      "outdoor_temperature_sensor_bms": {
+        "name": "BMS outdoor temperature"
+      },
+      "maximum_phase_current": {
+        "name": "Maximum phase current"
+      },
+      "compressor_current_hysteresis": {
+        "name": "Compressor current hysteresis"
+      },
+      "input_power_limit_during_power_limitation": {
+        "name": "Input power limit (Power Limitation mode)"
+      },
+      "set_point_return_temp_from_pool_to_heat_exchanger": {
+        "name": "Pool-to-heat exchanger return setpoint"
+      },
+      "set_point_pool_hysteresis": {
+        "name": "Pool setpoint hysteresis"
+      },
+      "set_point_for_supply_line_temp_passive_cooling_with_mixing_valve_1": {
+        "name": "Mixing valve 1 passive cooling supply setpoint"
+      },
+      "set_point_minimum_outdoor_temp_when_cooling_is_permitted": {
+        "name": "Minimum outdoor temperature for cooling"
+      },
+      "external_heater_outdoor_temp_limit": {
+        "name": "External heater outdoor temperature limit"
+      },
+      "twc_mix_valve_set_point": {
+        "name": "TWC mixing valve setpoint"
+      },
+      "wcs_return_line_set_point": {
+        "name": "WCS return setpoint"
+      },
+      "twc_mix_valve_lowest_allowed_opening_degree": {
+        "name": "TWC mixing valve minimum opening"
+      },
+      "twc_mix_valve_highest_allowed_opening_degree": {
+        "name": "TWC mixing valve maximum opening"
+      },
+      "twc_start_temperature_immersion_heater": {
+        "name": "TWC immersion heater start temperature"
+      },
+      "twc_stop_temperature_immersion_heater": {
+        "name": "TWC immersion heater stop temperature"
+      },
+      "wcs_mix_valve_lowest_allowed_opening_degree": {
+        "name": "WCS mixing valve minimum opening"
+      },
+      "wcs_mix_valve_highest_allowed_opening_degree": {
+        "name": "WCS mixing valve maximum opening"
+      },
+      "mix_valve_2_lowest_allowed_opening_degree": {
+        "name": "Mixing valve 2 minimum opening"
+      },
+      "mix_valve_2_highest_allowed_opening_degree": {
+        "name": "Mixing valve 2 maximum opening"
+      },
+      "mix_valve_3_lowest_allowed_opening_degree": {
+        "name": "Mixing valve 3 minimum opening"
+      },
+      "mix_valve_3_highest_allowed_opening_degree": {
+        "name": "Mixing valve 3 maximum opening"
+      },
+      "mix_valve_4_lowest_allowed_opening_degree": {
+        "name": "Mixing valve 4 minimum opening"
+      },
+      "mix_valve_4_highest_allowed_opening_degree": {
+        "name": "Mixing valve 4 maximum opening"
+      },
+      "mix_valve_5_lowest_allowed_opening_degree": {
+        "name": "Mixing valve 5 minimum opening"
+      },
+      "mix_valve_5_highest_allowed_opening_degree": {
+        "name": "Mixing valve 5 maximum opening"
+      },
+      "surplus_heat_chiller_set_point": {
+        "name": "Surplus heat chiller setpoint"
+      },
+      "surplus_heat_opening_degree_for_starting_fan_1": {
+        "name": "Surplus heat opening at fan 1 start"
+      },
+      "surplus_heat_opening_degree_for_starting_fan_2": {
+        "name": "Surplus heat opening at fan 2 start"
+      },
+      "surplus_heat_opening_degree_for_stopping_fan_1": {
+        "name": "Surplus heat opening at fan 1 stop"
+      },
+      "surplus_heat_opening_degree_for_stopping_fan_2": {
+        "name": "Surplus heat opening at fan 2 stop"
+      },
+      "surplus_heat_lowest_allowed_opening_degree": {
+        "name": "Surplus heat minimum opening"
+      },
+      "surplus_heat_highest_allowed_opening_degree": {
+        "name": "Surplus heat maximum opening"
+      },
+      "pool_mix_valve_lowest_allowed_opening_degree": {
+        "name": "Pool mixing valve minimum opening"
+      },
+      "pool_mix_valve_highest_allowed_opening_degree": {
+        "name": "Pool mixing valve maximum opening"
+      },
+      "hot_gas_pump_start_temperature_discharge_pipe": {
+        "name": "Hot gas pump start temperature (discharge pipe)"
+      },
+      "hot_gas_pump_lower_stop_limit_temperature_discharge_pipe": {
+        "name": "Hot gas pump lower stop temperature (discharge pipe)"
+      },
+      "hot_gas_pump_upper_stop_limit_temperature_discharge_pipe": {
+        "name": "Hot gas pump upper stop temperature (discharge pipe)"
+      },
+      "condenser_pump_minimum_speed_in_tap_water_operation": {
+        "name": "Condenser pump minimum speed (hot water)"
+      },
+      "external_brine_pump_control_desired_delta_temperature": {
+        "name": "External brine pump target temperature difference"
+      },
+      "external_brine_pump_control_minimum_speed": {
+        "name": "External brine pump minimum speed"
+      },
+      "external_brine_pump_control_maximum_speed": {
+        "name": "External brine pump maximum speed"
+      },
+      "min_limitation_set_point_curve_radiator_mix_valve_2": {
+        "name": "Mixing valve 2 minimum supply temperature"
+      },
+      "max_limitation_set_point_curve_radiator_mix_valve_2": {
+        "name": "Mixing valve 2 maximum supply temperature"
+      },
+      "set_point_curve_y_coordinate_1_mix_valve_2_highest_outdoor_temperature": {
+        "name": "Mixing valve 2 curve Y1 setpoint (highest outdoor temperature)"
+      },
+      "set_point_curve_y_coordinate_2_mix_valve_2": {
+        "name": "Mixing valve 2 curve Y2 setpoint"
+      },
+      "set_point_curve_y_coordinate_3_mix_valve_2": {
+        "name": "Mixing valve 2 curve Y3 setpoint"
+      },
+      "set_point_curve_y_coordinate_4_mix_valve_2": {
+        "name": "Mixing valve 2 curve Y4 setpoint"
+      },
+      "set_point_curve_y_coordinate_5_mix_valve_2": {
+        "name": "Mixing valve 2 curve Y5 setpoint"
+      },
+      "set_point_curve_y_coordinate_6_mix_valve_2": {
+        "name": "Mixing valve 2 curve Y6 setpoint"
+      },
+      "set_point_curve_y_coordinate_7_mix_valve_2_lowest_outdoor_temperature": {
+        "name": "Mixing valve 2 curve Y7 setpoint (lowest outdoor temperature)"
+      },
+      "min_limitation_set_point_curve_radiator_mix_valve_3": {
+        "name": "Mixing valve 3 minimum supply temperature"
+      },
+      "max_limitation_set_point_curve_radiator_mix_valve_3": {
+        "name": "Mixing valve 3 maximum supply temperature"
+      },
+      "set_point_curve_y_coordinate_1_mix_valve_3_highest_outdoor_temperature": {
+        "name": "Mixing valve 3 curve Y1 setpoint (highest outdoor temperature)"
+      },
+      "set_point_curve_y_coordinate_2_mix_valve_3": {
+        "name": "Mixing valve 3 curve Y2 setpoint"
+      },
+      "set_point_curve_y_coordinate_3_mix_valve_3": {
+        "name": "Mixing valve 3 curve Y3 setpoint"
+      },
+      "set_point_curve_y_coordinate_4_mix_valve_3": {
+        "name": "Mixing valve 3 curve Y4 setpoint"
+      },
+      "set_point_curve_y_coordinate_5_mix_valve_3": {
+        "name": "Mixing valve 3 curve Y5 setpoint"
+      },
+      "set_point_curve_y_coordinate_6_mix_valve_3": {
+        "name": "Mixing valve 3 curve Y6 setpoint"
+      },
+      "set_point_curve_y_coordinate_7_mix_valve_3_lowest_outdoor_temperature": {
+        "name": "Mixing valve 3 curve Y7 setpoint (lowest outdoor temperature)"
+      },
+      "min_limitation_set_point_curve_radiator_mix_valve_4": {
+        "name": "Mixing valve 4 minimum supply temperature"
+      },
+      "max_limitation_set_point_curve_radiator_mix_valve_4": {
+        "name": "Mixing valve 4 maximum supply temperature"
+      },
+      "set_point_curve_y_coordinate_1_mix_valve_4_highest_outdoor_temperature": {
+        "name": "Mixing valve 4 curve Y1 setpoint (highest outdoor temperature)"
+      },
+      "set_point_curve_y_coordinate_2_mix_valve_4": {
+        "name": "Mixing valve 4 curve Y2 setpoint"
+      },
+      "set_point_curve_y_coordinate_3_mix_valve_4": {
+        "name": "Mixing valve 4 curve Y3 setpoint"
+      },
+      "set_point_curve_y_coordinate_4_mix_valve_4": {
+        "name": "Mixing valve 4 curve Y4 setpoint"
+      },
+      "set_point_curve_y_coordinate_5_mix_valve_4": {
+        "name": "Mixing valve 4 curve Y5 setpoint"
+      },
+      "set_point_curve_y_coordinate_6_mix_valve_4": {
+        "name": "Mixing valve 4 curve Y6 setpoint"
+      },
+      "set_point_curve_y_coordinate_7_mix_valve_4_lowest_outdoor_temperature": {
+        "name": "Mixing valve 4 curve Y7 setpoint (lowest outdoor temperature)"
+      },
+      "min_limitation_set_point_curve_radiator_mix_valve_5": {
+        "name": "Mixing valve 5 minimum supply temperature"
+      },
+      "max_limitation_set_point_curve_radiator_mix_valve_5": {
+        "name": "Mixing valve 5 maximum supply temperature"
+      },
+      "set_point_curve_y_coordinate_1_mix_valve_5_highest_outdoor_temperature": {
+        "name": "Mixing valve 5 curve Y1 setpoint (highest outdoor temperature)"
+      },
+      "set_point_curve_y_coordinate_2_mix_valve_5": {
+        "name": "Mixing valve 5 curve Y2 setpoint"
+      },
+      "set_point_curve_y_coordinate_3_mix_valve_5": {
+        "name": "Mixing valve 5 curve Y3 setpoint"
+      },
+      "set_point_curve_y_coordinate_4_mix_valve_5": {
+        "name": "Mixing valve 5 curve Y4 setpoint"
+      },
+      "set_point_curve_y_coordinate_5_mix_valve_5": {
+        "name": "Mixing valve 5 curve Y5 setpoint"
+      },
+      "set_point_curve_y_coordinate_6_mix_valve_5": {
+        "name": "Mixing valve 5 curve Y6 setpoint"
+      },
+      "set_point_curve_y_coordinate_7_mix_valve_5_lowest_outdoor_temperature": {
+        "name": "Mixing valve 5 curve Y7 setpoint (lowest outdoor temperature)"
+      },
+      "desired_cooling_temperature_setpoint_mixing_valve_2": {
+        "name": "Mixing valve 2 cooling setpoint"
+      },
+      "seasonal_cooling_temperature_outdoor_temp_mixing_valve_2": {
+        "name": "Mixing valve 2 seasonal cooling threshold (outdoor)"
+      },
+      "seasonal_heating_temperature_outdoor_temp_mixing_valve_2": {
+        "name": "Mixing valve 2 seasonal heating threshold (outdoor)"
+      },
+      "desired_cooling_temperature_setpoint_mixing_valve_3": {
+        "name": "Mixing valve 3 cooling setpoint"
+      },
+      "seasonal_cooling_temperature_outdoor_temp_mixing_valve_3": {
+        "name": "Mixing valve 3 seasonal cooling threshold (outdoor)"
+      },
+      "seasonal_heating_temperature_outdoor_temp_mixing_valve_3": {
+        "name": "Mixing valve 3 seasonal heating threshold (outdoor)"
+      },
+      "desired_cooling_temperature_setpoint_mixing_valve_4": {
+        "name": "Mixing valve 4 cooling setpoint"
+      },
+      "seasonal_cooling_temperature_outdoor_temp_mixing_valve_4": {
+        "name": "Mixing valve 4 seasonal cooling threshold (outdoor)"
+      },
+      "seasonal_heating_temperature_outdoor_temp_mixing_valve_4": {
+        "name": "Mixing valve 4 seasonal heating threshold (outdoor)"
+      },
+      "desired_cooling_temperature_setpoint_mixing_valve_5": {
+        "name": "Mixing valve 5 cooling setpoint"
+      },
+      "seasonal_cooling_temperature_outdoor_temp_mixing_valve_5": {
+        "name": "Mixing valve 5 seasonal cooling threshold (outdoor)"
+      },
+      "seasonal_heating_temperature_outdoor_temp_mixing_valve_5": {
+        "name": "Mixing valve 5 seasonal heating threshold (outdoor)"
+      },
+      "distribution_circuit_2_desired_room_temperature_setpoint": {
+        "name": "Distribution circuit 2 room temperature setpoint"
+      },
+      "distribution_circuit_3_desired_room_temperature_setpoint": {
+        "name": "Distribution circuit 3 room temperature setpoint"
+      },
+      "distribution_circuit_4_desired_room_temperature_setpoint": {
+        "name": "Distribution circuit 4 room temperature setpoint"
+      },
+      "distribution_circuit_5_desired_room_temperature_setpoint": {
+        "name": "Distribution circuit 5 room temperature setpoint"
+      }
+    },
+    "binary_sensor": {
+      "sum_alarm": {
+        "name": "Alarm summary"
+      },
+      "outdoor_sensor_alarm": {
+        "name": "Outdoor sensor alarm"
+      },
+      "brine_in_sensor_alarm": {
+        "name": "Brine inlet sensor alarm"
+      },
+      "brine_out_sensor_alarm": {
+        "name": "Brine outlet sensor alarm"
+      },
+      "system_supply_line_sensor_alarm": {
+        "name": "Supply temperature sensor alarm"
+      },
+      "system_supply_low_temperature_alarm": {
+        "name": "Low supply temperature alarm"
+      },
+      "compressor_control_signal": {
+        "name": "Compressor run signal"
+      },
+      "condenser_pump_on_off_control": {
+        "name": "Condenser pump run signal"
+      },
+      "system_circulation_pump_control_signal": {
+        "name": "System circulation pump control signal"
+      },
+      "brine_pump_on_off_control": {
+        "name": "Brine pump On/off control"
+      },
+      "heat_pump_ok_to_start": {
+        "name": "Heat pump OK to start"
+      },
+      "hgw_regulation_control_signal": {
+        "name": "HGW regulation control signal"
+      },
+      "alarm_active_class_a": {
+        "name": "Alarm class A"
+      },
+      "alarm_active_class_b": {
+        "name": "Alarm class B"
+      },
+      "alarm_active_class_c": {
+        "name": "Alarm class C"
+      },
+      "alarm_active_class_d_genesis_secondary": {
+        "name": "Alarm class D (Genesis secondary)"
+      },
+      "alarm_active_class_e_legacy_secondary": {
+        "name": "Alarm class E (legacy secondary)"
+      },
+      "high_pressure_switch_alarm": {
+        "name": "High pressure switch alarm"
+      },
+      "low_pressure_level_alarm": {
+        "name": "Low pressure level alarm"
+      },
+      "high_discharge_pipe_temperature_alarm": {
+        "name": "High discharge pipe temperature alarm"
+      },
+      "operating_pressure_limit_indication": {
+        "name": "Operating pressure limit indication"
+      },
+      "discharge_pipe_sensor_alarm": {
+        "name": "Discharge pipe sensor alarm"
+      },
+      "liquid_line_sensor_alarm": {
+        "name": "Liquid line sensor alarm"
+      },
+      "suction_gas_sensor_alarm": {
+        "name": "Suction gas sensor alarm"
+      },
+      "flow_pressure_switch_alarm": {
+        "name": "Flow/pressure switch alarm"
+      },
+      "power_input_phase_detection_alarm": {
+        "name": "Power input phase detection alarm"
+      },
+      "inverter_unit_alarm": {
+        "name": "Inverter unit alarm"
+      },
+      "compressor_low_speed_alarm": {
+        "name": "Compressor low speed alarm"
+      },
+      "low_super_heat_alarm": {
+        "name": "Low super heat alarm"
+      },
+      "pressure_ratio_out_of_range_alarm": {
+        "name": "Pressure ratio out of range alarm"
+      },
+      "compressor_pressure_outside_envelope_alarm": {
+        "name": "Compressor pressure outside envelope alarm"
+      },
+      "brine_temperature_out_of_range_alarm": {
+        "name": "Brine temperature out of range alarm"
+      },
+      "condenser_in_sensor_alarm": {
+        "name": "Condenser in sensor alarm"
+      },
+      "condenser_out_sensor_alarm": {
+        "name": "Condenser out sensor alarm"
+      },
+      "mix_valve_1_supply_line_sensor_alarm": {
+        "name": "Mix valve 1 supply line sensor alarm"
+      },
+      "mix_valve_2_supply_line_sensor_alarm": {
+        "name": "Mix valve 2 supply line sensor alarm"
+      },
+      "mix_valve_3_supply_line_sensor_alarm": {
+        "name": "Mix valve 3 supply line sensor alarm"
+      },
+      "mix_valve_4_supply_line_sensor_alarm": {
+        "name": "Mix valve 4 supply line sensor alarm"
+      },
+      "mix_valve_5_supply_line_sensor_alarm": {
+        "name": "Mix valve 5 supply line sensor alarm"
+      },
+      "wcs_return_line_sensor_alarm": {
+        "name": "WCS return line sensor alarm"
+      },
+      "twc_supply_line_sensor_alarm": {
+        "name": "TWC supply line sensor alarm"
+      },
+      "cooling_tank_sensor_alarm": {
+        "name": "Cooling tank sensor alarm"
+      },
+      "cooling_supply_line_sensor_alarm": {
+        "name": "Cooling supply line sensor alarm"
+      },
+      "cooling_circuit_return_line_sensor_alarm": {
+        "name": "Cooling circuit return line sensor alarm"
+      },
+      "brine_delta_out_of_range_alarm": {
+        "name": "Brine delta out of range alarm"
+      },
+      "tap_water_mid_sensor_alarm": {
+        "name": "Hot water sensor alarm (middle)"
+      },
+      "twc_circulation_return_sensor_alarm": {
+        "name": "TWC circulation return sensor alarm"
+      },
+      "hgw_sensor_alarm": {
+        "name": "HGW sensor alarm"
+      },
+      "brine_in_high_temperature_alarm": {
+        "name": "Brine in high temperature alarm"
+      },
+      "brine_in_low_temperature_alarm": {
+        "name": "Brine in low temperature alarm"
+      },
+      "brine_out_low_temperature_alarm": {
+        "name": "Brine out low temperature alarm"
+      },
+      "twc_circulation_return_low_temperature_alarm": {
+        "name": "TWC circulation return low temperature alarm"
+      },
+      "twc_supply_low_temperature_alarm": {
+        "name": "TWC supply low temperature alarm"
+      },
+      "mix_valve_1_supply_temperature_deviation_alarm": {
+        "name": "Mix valve 1 supply temperature deviation alarm"
+      },
+      "mix_valve_2_supply_temperature_deviation_alarm": {
+        "name": "Mix valve 2 supply temperature deviation alarm"
+      },
+      "mix_valve_3_supply_temperature_deviation_alarm": {
+        "name": "Mix valve 3 supply temperature deviation alarm"
+      },
+      "mix_valve_4_supply_temperature_deviation_alarm": {
+        "name": "Mix valve 4 supply temperature deviation alarm"
+      },
+      "mix_valve_5_supply_temperature_deviation_alarm": {
+        "name": "Mix valve 5 supply temperature deviation alarm"
+      },
+      "wcs_return_line_temperature_deviation_alarm": {
+        "name": "WCS return line temperature deviation alarm"
+      },
+      "cooling_circuit_supply_line_temperature_deviation_alarm": {
+        "name": "Cooling circuit supply line temperature deviation alarm"
+      },
+      "cooling_tank_temperature_deviation_alarm": {
+        "name": "Cooling tank temperature deviation alarm"
+      },
+      "surplus_heat_temperature_deviation_alarm": {
+        "name": "Surplus heat temperature deviation alarm"
+      },
+      "humidity_room_sensor_alarm": {
+        "name": "Humidity room sensor alarm"
+      },
+      "surplus_heat_supply_line_sensor_alarm": {
+        "name": "Surplus heat supply line sensor alarm"
+      },
+      "surplus_heat_return_line_sensor_alarm": {
+        "name": "Surplus heat return line sensor alarm"
+      },
+      "cooling_tank_return_line_sensor_alarm": {
+        "name": "Cooling tank return line sensor alarm"
+      },
+      "temperature_room_sensor_alarm": {
+        "name": "Temperature room sensor alarm"
+      },
+      "inverter_unit_communication_alarm": {
+        "name": "Inverter unit communication alarm"
+      },
+      "pool_return_line_sensor_alarm": {
+        "name": "Pool return line sensor alarm"
+      },
+      "external_stop_for_pool_read_only": {
+        "name": "External stop for pool, read only"
+      },
+      "external_start_brine_pump_read_only": {
+        "name": "External start brine pump, read only"
+      },
+      "external_relay_for_brine_ground_water_pump": {
+        "name": "External relay for brine/ground water pump"
+      },
+      "tap_water_end_tank_sensor_alarm": {
+        "name": "Hot water sensor alarm (end tank)"
+      },
+      "genesis_secondary_unit_alarm_this_specific_secondary_unit_can_t_communicate_with_the_primary": {
+        "name": "Genesis secondary unit alarm - this specific secondary unit can't communicate with the primary"
+      },
+      "primary_unit_alarm_the_primary_has_detected_other_primary": {
+        "name": "Primary unit alarm: Another primary detected"
+      },
+      "primary_unit_alarm_the_primary_has_not_detected_all_secondary_units": {
+        "name": "Primary unit alarm: Secondary units missing"
+      },
+      "oil_boost_in_progress": {
+        "name": "Oil boost in progress"
+      },
+      "tap_water_top_sensor_alarm": {
+        "name": "Hot water sensor alarm (top)"
+      },
+      "smart_grid_1_evu_input": {
+        "name": "Smart Grid 1, EVU input"
+      },
+      "external_alarm_input": {
+        "name": "External alarm input"
+      },
+      "smart_grid_2": {
+        "name": "Smart Grid 2"
+      },
+      "external_additional_heater_control_signal": {
+        "name": "External additional heater control signal"
+      },
+      "mix_valve_1_circulation_pump_control_signal": {
+        "name": "Mix valve 1 circulation pump control signal"
+      },
+      "hot_gas_circulation_pump_control_signal": {
+        "name": "Hot gas circulation pump control signal"
+      },
+      "external_heater_circulation_pump_control_signal": {
+        "name": "External heater circulation pump control signal"
+      },
+      "heating_season_winter_active": {
+        "name": "Heating season (winter) active"
+      },
+      "external_additional_heater_active": {
+        "name": "External additional heater active"
+      },
+      "heat_pump_stopping": {
+        "name": "Heat pump stopping"
+      },
+      "twc_supply_line_circulation_pump_control_signal": {
+        "name": "TWC supply line circulation pump control signal"
+      },
+      "wcs_regulation_control_signal": {
+        "name": "WCS regulation control signal"
+      },
+      "wcs_circulation_pump_control_signal": {
+        "name": "WCS circulation pump control signal"
+      },
+      "twc_end_tank_heater_control_signal": {
+        "name": "TWC end tank heater control signal"
+      },
+      "pool_directional_valve_position": {
+        "name": "Pool directional valve position"
+      },
+      "cooling_circuit_circulation_pump_control_signal": {
+        "name": "Cooling circuit circulation pump control signal"
+      },
+      "pool_circulation_pump_control_signal": {
+        "name": "Pool circulation pump control signal"
+      },
+      "surplus_heat_directional_valve_position": {
+        "name": "Surplus heat directional valve position"
+      },
+      "surplus_heat_circulation_pump_control_signal": {
+        "name": "Surplus heat circulation pump control signal"
+      },
+      "cooling_circuit_regulation_control_signal": {
+        "name": "Cooling circuit regulation control signal"
+      },
+      "surplus_heat_regulation_control_signal": {
+        "name": "Surplus heat regulation control signal"
+      },
+      "active_cooling_directional_valve_position_borehole_disconnected": {
+        "name": "Active cooling directional valve position (Borehole disconnected)"
+      },
+      "passive_active_cooling_directional_valve_position_cooling_tank_disconnected": {
+        "name": "Passive/Active cooling directional valve position (Cooling tank disconnected)"
+      },
+      "pool_regulation_control_signal": {
+        "name": "Pool regulation control signal"
+      },
+      "indication_when_mixing_valve_1_is_producing_passive_cooling": {
+        "name": "Mixing valve 1 passive cooling active"
+      },
+      "compressor_is_unable_to_speed_up": {
+        "name": "Compressor is unable to speed up"
+      },
+      "refrigerant_safety_module_internal_failure_10248": {
+        "name": "Refrigerant safety module internal failure (10248)"
+      },
+      "refrigerant_safety_module_internal_failure_10249": {
+        "name": "Refrigerant safety module internal failure (10249)"
+      },
+      "ventilation_test_failed_pressure_sensor_triggered_prior_to_started_test": {
+        "name": "Ventilation test failed (pressure sensor triggered early)"
+      },
+      "ventilation_test_failed_pressure_sensor_did_not_trigger_during_the_test": {
+        "name": "Ventilation test failed (pressure sensor did not trigger)"
+      },
+      "refrigerant_leakage_detected": {
+        "name": "Refrigerant leakage detected"
+      },
+      "refrigerant_leakage_sensor_failure": {
+        "name": "Refrigerant leakage sensor failure"
+      },
+      "refrigerant_safety_module_communication_error": {
+        "name": "Refrigerant safety module communication error"
+      },
+      "ventilation_test_failed": {
+        "name": "Ventilation test failed"
+      },
+      "distribution_circuit_2_pump_control_signal": {
+        "name": "Distribution circuit 2 pump control signal"
+      },
+      "distribution_circuit_3_pump_control_signal": {
+        "name": "Distribution circuit 3 pump control signal"
+      },
+      "distribution_circuit_4_pump_control_signal": {
+        "name": "Distribution circuit 4 pump control signal"
+      },
+      "distribution_circuit_5_pump_control_signal": {
+        "name": "Distribution circuit 5 pump control signal"
+      },
+      "compressor_allowed_to_run_status": {
+        "name": "Compressor allowed to run status"
+      }
+    }
+  },
+  "issues": {
+    "unsupported_firmware": {
+      "title": "Update the Thermia Genesis firmware",
+      "description": "The controller reports Genesis {version}. This integration requires Genesis 17.1 or newer. Update the controller firmware, then select **Reload** on the Thermia Genesis entry in **Settings → Devices & services**. If the entry points to the wrong controller, use **Reconfigure** to correct its address and port."
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Could not connect to the heat pump over Modbus TCP."
+    },
+    "endpoint_conflict": {
+      "message": "Home Assistant is already using this Modbus endpoint with different connection settings."
+    },
+    "unsupported_firmware": {
+      "message": "Genesis firmware {version} is not supported by this integration."
+    },
+    "invalid_controller_response": {
+      "message": "The heat pump did not return a valid Modbus response."
+    },
+    "write_not_allowed": {
+      "message": "Writing to this heat pump setting is not allowed."
+    },
+    "invalid_value": {
+      "message": "That value is not supported for this heat pump setting."
+    },
+    "standby_required": {
+      "message": "Set the heat pump to Standby before changing the additional heater only setting."
+    },
+    "invalid_gear": {
+      "message": "The requested gear is invalid or exceeds the gear count currently reported by the heat pump."
+    },
+    "write_failed": {
+      "message": "The heat pump did not confirm the Modbus write."
+    },
+    "readback_failed": {
+      "message": "Could not verify the new setting on the heat pump. Check its current value before trying again."
+    },
+    "controller_busy": {
+      "message": "The heat pump is busy. Try again in a moment."
+    },
+    "controller_error": {
+      "message": "The heat pump rejected the Modbus request."
+    },
+    "writes_disabled": {
+      "message": "Changing heat pump settings is turned off. Turn on Allow Modbus writes in the Thermia Genesis options."
+    },
+    "installer_access_required": {
+      "message": "This installer setting is view-only. Set Installer access to Read and write in the Thermia Genesis options."
+    }
+  }
+}

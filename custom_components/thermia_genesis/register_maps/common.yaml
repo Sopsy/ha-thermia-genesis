@@ -1,0 +1,1137 @@
+# Sources (Genesis 17.1): domestic = Modbus-protocol-for-Genesis-platform-17.1-Calibra.pdf;
+# Mega = Mega_Mega_E_Modbus_protocol_ACME01UG01202_Genesis_17_1_X029058en.pdf.
+# Addresses use the zero-based Address column, not the De Facto Address column (both p. 6).
+
+# Internal heat pump and heating system temperatures: domestic pp. 10, 19; Mega pp. 13–14, 28.
+outdoor_temperature: &primary_temp_input
+  table: input
+  address: 13
+  format: s16
+  scale: 100
+  device_class: temperature
+  unit: °C
+  state_class: measurement
+discharge_pipe_temperature: &diagnostic_temp_input
+  <<: *primary_temp_input
+  enabled: false
+  address: 7
+  category: diagnostic
+condenser_in_temperature:
+  <<: *primary_temp_input
+  address: 8
+condenser_out_temperature:
+  <<: *primary_temp_input
+  address: 9
+brine_in_temperature: &enabled_diagnostic_temp_input
+  <<: *primary_temp_input
+  address: 10
+  category: diagnostic
+brine_out_temperature:
+  <<: *enabled_diagnostic_temp_input
+  address: 11
+system_supply_line_temperature:
+  <<: *primary_temp_input
+  address: 12
+system_return_line_temperature: &disabled_primary_temp_input
+  <<: *primary_temp_input
+  enabled: false
+  address: 27
+system_supply_line_calculated_set_point:
+  <<: *primary_temp_input
+  address: 18
+
+# Tap water: domestic pp. 10–11, 21; Mega pp. 14, 34.
+tap_water_top_temperature:
+  <<: *disabled_primary_temp_input
+  address: 15
+tap_water_lower_temperature:
+  <<: *disabled_primary_temp_input
+  address: 16
+tap_water_weighted_temperature:
+  <<: *primary_temp_input
+  address: 17
+tap_water_operating_hours: &operating_hours_input
+  table: input
+  address: 50
+  category: diagnostic
+  format: u32_msw
+  device_class: duration
+  unit: h
+  state_class: total_increasing
+
+# Compressor and circulation pumps: domestic pp. 10–11, 24 (*1); Mega pp. 13–14, 41 (*1).
+first_prioritised_demand:
+  table: input
+  address: 1
+  options: &demand_options
+    1: manual_operation
+    2: defrost
+    3: hot_water
+    4: heat
+    5: active_cooling
+    6: pool
+    7: anti_legionella
+    8: passive_cooling
+    98: standby
+    99: no_demand
+    100: "off"
+compressor_speed:
+  enabled: false
+  table: input
+  address: 5
+  category: diagnostic
+  unit: rpm
+  state_class: measurement
+# Gears are whole numbers even though the register uses scale 100.
+compressor_current_gear: &gear_input
+  enabled: false
+  table: input
+  address: 61
+  category: diagnostic
+  scale: 100
+  state_class: measurement
+  precision: 0
+condenser_circulation_pump_speed: &diagnostic_percent_input
+  enabled: false
+  table: input
+  address: 39
+  category: diagnostic
+  scale: 100
+  unit: "%"
+  state_class: measurement
+brine_circulation_pump_speed:
+  <<: *diagnostic_percent_input
+  address: 44
+compressor_operating_hours:
+  <<: *operating_hours_input
+  address: 48
+
+# Optional sensors and circuits: domestic pp. 10–11, 19, 22; Mega pp. 14–16, 28, 36.
+# The Atlas/Calibra user guide (BWCA01UG0202, p. 25) lists the room sensor as an accessory.
+buffer_tank_temperature: &optional_temp_input
+  <<: *primary_temp_input
+  address: 41
+  features: [buffer_tank]
+  enabled: true
+buffer_tank_charge_set_point:
+  <<: *optional_temp_input
+  address: 68
+room_temperature_sensor:
+  <<: *optional_temp_input
+  address: 121
+  features: [room_sensor]
+  scale: 10
+cooling_circuit_supply_line_temperature:
+  <<: *optional_temp_input
+  address: 106
+  features: [passive_cooling, active_cooling]
+
+# Electric meter (requires the Current limiter accessory): domestic p. 24; Mega p. 39.
+electric_meter_l1_power: &optional_power_input
+  table: input
+  address: 78
+  category: diagnostic
+  features: [electric_meter]
+  enabled: true
+  format: s16
+  device_class: power
+  unit: W
+  state_class: measurement
+electric_meter_l2_power:
+  <<: *optional_power_input
+  address: 79
+electric_meter_l3_power:
+  <<: *optional_power_input
+  address: 80
+electric_meter_kwh_total:
+  table: input
+  address: 83
+  features: [electric_meter]
+  enabled: true
+  format: u32_lsw
+  scale: 10
+  device_class: energy
+  unit: kWh
+  state_class: total_increasing
+
+# Discrete alarms: domestic pp. 8–9, 19; Mega pp. 10–11, 28.
+# The derived Alarm sensor names the active alarm, so these start disabled.
+sum_alarm: &discrete_alarm
+  enabled: false
+  table: discrete
+  address: 66
+  device_class: problem
+  category: diagnostic
+outdoor_sensor_alarm:
+  <<: *discrete_alarm
+  address: 34
+brine_in_sensor_alarm:
+  <<: *discrete_alarm
+  address: 30
+brine_out_sensor_alarm:
+  <<: *discrete_alarm
+  address: 31
+system_supply_line_sensor_alarm:
+  <<: *discrete_alarm
+  address: 35
+system_supply_low_temperature_alarm:
+  <<: *discrete_alarm
+  address: 24
+
+# Discrete operational signals: domestic pp. 9, 17, 19; Mega pp. 12, 24, 28.
+compressor_control_signal:
+  table: discrete
+  address: 199
+  category: diagnostic
+  device_class: running
+condenser_pump_on_off_control: &diagnostic_running_signal
+  enabled: false
+  table: discrete
+  address: 210
+  category: diagnostic
+  device_class: running
+system_circulation_pump_control_signal:
+  <<: *diagnostic_running_signal
+  address: 211
+brine_pump_on_off_control:
+  <<: *diagnostic_running_signal
+  address: 218
+heat_pump_ok_to_start: &diagnostic_signal
+  enabled: false
+  table: discrete
+  address: 225
+  category: diagnostic
+
+# Public settings: domestic pp. 12, 19, 24 (*2); Mega pp. 17, 28, 41 (*2).
+operational_mode:
+  table: holding
+  address: 0
+  options:
+    1: "off"
+    2: standby
+    3: auto
+comfort_wheel_setting:
+  table: holding
+  address: 5
+  format: s16
+  scale: 100
+  unit: °C
+
+# Installer settings: domestic pp. 7, 13–14, 19; Mega pp. 8, 18–19, 28.
+# The set point takes effect only when the enable coil is on.
+enable_fixed_system_supply_set_point: &installer_coil
+  table: coil
+  address: 41
+  installer: true
+  category: config
+fixed_system_supply_set_point: &installer_temp_setting
+  table: holding
+  address: 116
+  format: s16
+  scale: 100
+  device_class: temperature
+  unit: °C
+  installer: true
+  category: config
+brine_in_high_alarm_limit:
+  <<: *installer_temp_setting
+  address: 67
+brine_in_low_alarm_limit:
+  <<: *installer_temp_setting
+  address: 68
+brine_out_low_alarm_limit:
+  <<: *installer_temp_setting
+  address: 69
+
+# Additional input registers from the Thermia 17.1 address lists and subsystem tables.
+currently_running_all_running_demands_bit_field: &diagnostic_input
+  table: input
+  address: 2
+  category: diagnostic
+  enabled: false
+compressor_available_gears:
+  <<: *gear_input
+  address: 4
+external_additional_heater_current_demand:
+  table: input
+  address: 6
+  features: [external_heater]
+  enabled: true
+  scale: 100
+  unit: '%'
+  state_class: measurement
+selected_heat_curve_system_supply_line:
+  <<: *enabled_diagnostic_temp_input
+  address: 19
+heat_curve_x_coordinate_1_highest_outdoor_temperature:
+  <<: *diagnostic_temp_input
+  address: 20
+heat_curve_x_coordinate_2:
+  <<: *diagnostic_temp_input
+  address: 21
+heat_curve_x_coordinate_3:
+  <<: *diagnostic_temp_input
+  address: 22
+heat_curve_x_coordinate_4:
+  <<: *diagnostic_temp_input
+  address: 23
+heat_curve_x_coordinate_5:
+  <<: *diagnostic_temp_input
+  address: 24
+heat_curve_x_coordinate_6:
+  <<: *diagnostic_temp_input
+  address: 25
+heat_curve_x_coordinate_7_lowest_outdoor_temperature:
+  <<: *diagnostic_temp_input
+  address: 26
+calculated_demand_heat:
+  table: input
+  address: 30
+  category: diagnostic
+  enabled: false
+  format: s16
+  scale: 100
+  state_class: measurement
+cooling_season_integral_value:
+  table: input
+  address: 36
+  category: diagnostic
+  features: [passive_cooling, active_cooling]
+  format: s16
+  state_class: measurement
+mix_valve_1_supply_line_temperature:
+  <<: *optional_temp_input
+  address: 40
+  features: [distribution_circuit_1]
+mix_valve_1_position:
+  table: input
+  address: 43
+  category: diagnostic
+  features: [distribution_circuit_1]
+  enabled: true
+  scale: 100
+  unit: '%'
+  state_class: measurement
+external_additional_heater_operating_hours:
+  <<: *operating_hours_input
+  address: 52
+  features: [external_heater]
+  enabled: true
+compressor_speed_percent:
+  table: input
+  address: 54
+  category: diagnostic
+  scale: 100
+  unit: '%'
+  state_class: measurement
+currently_running_second_prioritised_demand: &demand_sensor
+  table: input
+  address: 55
+  category: diagnostic
+  enabled: false
+  options: *demand_options
+currently_running_third_prioritised_demand:
+  <<: *demand_sensor
+  address: 56
+compressor_temporarily_blocked_start_restriction_timer:
+  enabled: false
+  table: input
+  address: 60
+  category: diagnostic
+  device_class: duration
+  unit: s
+  state_class: measurement
+queued_demand_first_priority:
+  <<: *demand_sensor
+  address: 62
+queued_demand_second_priority:
+  <<: *demand_sensor
+  address: 63
+queued_demand_third_priority:
+  <<: *demand_sensor
+  address: 64
+queued_demand_fourth_priority:
+  <<: *demand_sensor
+  address: 65
+queued_demand_fifth_priority:
+  <<: *demand_sensor
+  address: 66
+active_step_internal_immersion_heater:
+  table: input
+  address: 67
+  state_class: measurement
+electric_meter_l1_current: &optional_current_input
+  <<: *optional_power_input
+  address: 69
+  scale: 100
+  device_class: current
+  unit: A
+electric_meter_l2_current:
+  <<: *optional_current_input
+  address: 70
+electric_meter_l3_current:
+  <<: *optional_current_input
+  address: 71
+electric_meter_l1_0_voltage: &optional_phase_voltage_input
+  table: input
+  address: 72
+  category: diagnostic
+  features: [electric_meter]
+  scale: 100
+  device_class: voltage
+  unit: V
+  state_class: measurement
+electric_meter_l2_0_voltage:
+  <<: *optional_phase_voltage_input
+  address: 73
+electric_meter_l3_0_voltage:
+  <<: *optional_phase_voltage_input
+  address: 74
+electric_meter_l1_l2_voltage: &optional_line_voltage_input
+  <<: *optional_phase_voltage_input
+  address: 75
+  scale: 10
+electric_meter_l2_l3_voltage:
+  <<: *optional_line_voltage_input
+  address: 76
+electric_meter_l3_l1_voltage:
+  <<: *optional_line_voltage_input
+  address: 77
+electric_meter_meter_value:
+  table: input
+  address: 81
+  category: diagnostic
+  features: [electric_meter]
+  device_class: energy
+  unit: kWh
+  state_class: total_increasing
+pool_supply_line_temperature: &pool_temp_input
+  <<: *optional_temp_input
+  address: 119
+  features: [pool]
+pool_return_line_temperature:
+  <<: *pool_temp_input
+  address: 120
+bubble_point_high_pressure_temperature:
+  <<: *diagnostic_temp_input
+  address: 122
+dew_point_high_pressure_temperature:
+  <<: *diagnostic_temp_input
+  address: 123
+dew_point_low_pressure_temperature:
+  <<: *diagnostic_temp_input
+  address: 124
+superheat_temperature: &diagnostic_temp_delta_input
+  <<: *diagnostic_temp_input
+  address: 125
+  device_class: temperature_delta
+  unit: K
+sub_cooling_temperature:
+  <<: *diagnostic_temp_delta_input
+  address: 126
+low_pressure_side_pressure_bar_g: &diagnostic_pressure_input
+  <<: *diagnostic_temp_input
+  address: 127
+  device_class: pressure
+  unit: bar
+high_pressure_side_pressure_bar_g:
+  <<: *diagnostic_pressure_input
+  address: 128
+liquid_line_temperature:
+  <<: *diagnostic_temp_input
+  address: 129
+suction_gas_temperature:
+  <<: *diagnostic_temp_input
+  address: 130
+heating_season_integral_value:
+  table: input
+  address: 131
+  category: diagnostic
+  enabled: false
+  format: s16
+  state_class: measurement
+mix_valve_cooling_opening_degree:
+  table: input
+  address: 137
+  category: diagnostic
+  features: [passive_cooling, active_cooling]
+  unit: '%'
+  state_class: measurement
+desired_gear_for_tap_water: &diagnostic_gear_input
+  table: input
+  address: 139
+  category: diagnostic
+  enabled: false
+  state_class: measurement
+desired_gear_for_heating:
+  <<: *diagnostic_gear_input
+  address: 140
+desired_gear_for_cooling:
+  <<: *diagnostic_gear_input
+  address: 141
+  features: [active_cooling]
+desired_gear_for_pool:
+  <<: *diagnostic_gear_input
+  address: 142
+  features: [pool]
+number_of_available_secondaries_genesis:
+  table: input
+  address: 143
+  category: diagnostic
+  features: [secondary_units]
+  enabled: true
+  state_class: measurement
+total_distributed_gears_to_all_units:
+  <<: *diagnostic_gear_input
+  address: 145
+  features: [secondary_units]
+maximum_gear_out_of_all_the_currently_requested_gears:
+  <<: *diagnostic_gear_input
+  address: 146
+desired_temperature_distribution_circuit_mix_valve_1:
+  <<: *optional_temp_input
+  address: 147
+  features: [distribution_circuit_1]
+current_power_output_of_the_heat_pump_unit: &power_input
+  table: input
+  address: 157
+  scale: 100
+  device_class: power
+  unit: kW
+  state_class: measurement
+current_consumed_power_of_the_heat_pump_unit:
+  <<: *power_input
+  address: 158
+primary_unit_alarm_the_combined_output_of_all_class_d_alarms: &secondary_alarm_input
+  table: input
+  address: 160
+  category: diagnostic
+  features: [secondary_units]
+primary_unit_alarm_the_primary_unit_has_lost_communication_with_one_or_more_genesis_secondaries:
+  <<: *secondary_alarm_input
+  address: 161
+primary_unit_alarm_class_a_alarm_detected_on_the_genesis_secondary_heat_pump_unit:
+  <<: *secondary_alarm_input
+  address: 162
+primary_unit_alarm_class_b_alarm_detected_on_the_genesis_secondary_heat_pump_unit:
+  <<: *secondary_alarm_input
+  address: 163
+control_software_version_major:
+  <<: *diagnostic_input
+  address: 311
+control_software_version_minor:
+  <<: *diagnostic_input
+  address: 312
+control_software_version_micro:
+  <<: *diagnostic_input
+  address: 313
+expansion_valve_opening_degree:
+  <<: *diagnostic_percent_input
+  address: 315
+inverter_temperature:
+  enabled: false
+  table: input
+  address: 319
+  category: diagnostic
+  format: s16
+  device_class: temperature
+  unit: °C
+  state_class: measurement
+
+# Additional discrete registers from the Thermia 17.1 address lists and subsystem tables.
+alarm_active_class_a:
+  <<: *discrete_alarm
+  address: 0
+alarm_active_class_b:
+  <<: *discrete_alarm
+  address: 1
+alarm_active_class_c:
+  <<: *discrete_alarm
+  address: 2
+alarm_active_class_d_genesis_secondary:
+  <<: *discrete_alarm
+  address: 3
+  features: [secondary_units]
+high_pressure_switch_alarm:
+  <<: *discrete_alarm
+  address: 9
+low_pressure_level_alarm:
+  <<: *discrete_alarm
+  address: 10
+high_discharge_pipe_temperature_alarm:
+  <<: *discrete_alarm
+  address: 11
+operating_pressure_limit_indication:
+  <<: *diagnostic_signal
+  address: 12
+discharge_pipe_sensor_alarm:
+  <<: *discrete_alarm
+  address: 13
+liquid_line_sensor_alarm:
+  <<: *discrete_alarm
+  address: 14
+suction_gas_sensor_alarm:
+  <<: *discrete_alarm
+  address: 15
+flow_pressure_switch_alarm: &optional_discrete_alarm
+  <<: *discrete_alarm
+  address: 16
+  features: [external_brine_pump]
+power_input_phase_detection_alarm:
+  <<: *discrete_alarm
+  address: 22
+inverter_unit_alarm:
+  <<: *discrete_alarm
+  address: 23
+compressor_low_speed_alarm:
+  <<: *discrete_alarm
+  address: 25
+low_super_heat_alarm:
+  <<: *discrete_alarm
+  address: 26
+pressure_ratio_out_of_range_alarm:
+  <<: *discrete_alarm
+  address: 27
+compressor_pressure_outside_envelope_alarm:
+  <<: *discrete_alarm
+  address: 28
+brine_temperature_out_of_range_alarm:
+  <<: *discrete_alarm
+  address: 29
+condenser_in_sensor_alarm:
+  <<: *discrete_alarm
+  address: 32
+condenser_out_sensor_alarm:
+  <<: *discrete_alarm
+  address: 33
+mix_valve_1_supply_line_sensor_alarm:
+  <<: *optional_discrete_alarm
+  address: 36
+  features: [distribution_circuit_1]
+cooling_supply_line_sensor_alarm:
+  <<: *optional_discrete_alarm
+  address: 47
+  features: [passive_cooling, active_cooling]
+brine_delta_out_of_range_alarm:
+  <<: *discrete_alarm
+  address: 49
+tap_water_mid_sensor_alarm:
+  <<: *discrete_alarm
+  address: 50
+brine_in_low_temperature_alarm:
+  <<: *discrete_alarm
+  address: 56
+brine_out_low_temperature_alarm:
+  <<: *discrete_alarm
+  address: 57
+mix_valve_1_supply_temperature_deviation_alarm:
+  <<: *optional_discrete_alarm
+  address: 60
+  features: [distribution_circuit_1]
+cooling_circuit_supply_line_temperature_deviation_alarm:
+  <<: *optional_discrete_alarm
+  address: 67
+  features: [passive_cooling, active_cooling]
+temperature_room_sensor_alarm:
+  <<: *optional_discrete_alarm
+  address: 74
+  features: [room_sensor]
+inverter_unit_communication_alarm:
+  <<: *discrete_alarm
+  address: 75
+pool_return_line_sensor_alarm:
+  <<: *optional_discrete_alarm
+  address: 76
+  features: [pool]
+external_stop_for_pool_read_only: &optional_diagnostic_discrete
+  table: discrete
+  address: 77
+  category: diagnostic
+  features: [pool]
+external_start_brine_pump_read_only:
+  <<: *optional_diagnostic_discrete
+  address: 78
+  features: [external_brine_pump]
+external_relay_for_brine_ground_water_pump:
+  <<: *optional_diagnostic_discrete
+  address: 79
+  features: [external_brine_pump]
+  enabled: true
+  device_class: running
+genesis_secondary_unit_alarm_this_specific_secondary_unit_can_t_communicate_with_the_primary:
+  <<: *optional_discrete_alarm
+  address: 83
+  features: [secondary_units]
+primary_unit_alarm_the_primary_has_detected_other_primary:
+  <<: *optional_discrete_alarm
+  address: 84
+  features: [secondary_units]
+primary_unit_alarm_the_primary_has_not_detected_all_secondary_units:
+  <<: *optional_discrete_alarm
+  address: 85
+  features: [secondary_units]
+oil_boost_in_progress:
+  <<: *diagnostic_running_signal
+  address: 86
+tap_water_top_sensor_alarm:
+  <<: *discrete_alarm
+  address: 87
+smart_grid_1_evu_input:
+  <<: *optional_diagnostic_discrete
+  address: 201
+  features: [smart_grid]
+external_alarm_input:
+  <<: *discrete_alarm
+  address: 202
+smart_grid_2:
+  <<: *optional_diagnostic_discrete
+  address: 204
+  features: [smart_grid]
+external_additional_heater_control_signal: &optional_running_signal
+  table: discrete
+  address: 206
+  category: diagnostic
+  features: [external_heater]
+  device_class: running
+mix_valve_1_circulation_pump_control_signal:
+  <<: *optional_running_signal
+  address: 209
+  features: [distribution_circuit_1]
+external_heater_circulation_pump_control_signal:
+  <<: *optional_running_signal
+  address: 219
+heating_season_winter_active:
+  table: discrete
+  address: 220
+  category: diagnostic
+external_additional_heater_active:
+  table: discrete
+  address: 221
+  features: [external_heater]
+  enabled: true
+  device_class: running
+heat_pump_stopping:
+  <<: *diagnostic_signal
+  address: 224
+pool_directional_valve_position:
+  <<: *optional_diagnostic_discrete
+  address: 235
+cooling_circuit_circulation_pump_control_signal:
+  <<: *optional_running_signal
+  address: 236
+  features: [passive_cooling, active_cooling]
+surplus_heat_directional_valve_position:
+  <<: *diagnostic_signal
+  address: 238
+cooling_circuit_regulation_control_signal:
+  <<: *optional_running_signal
+  address: 240
+  features: [passive_cooling, active_cooling]
+active_cooling_directional_valve_position_borehole_disconnected:
+  <<: *optional_diagnostic_discrete
+  address: 242
+  features: [active_cooling]
+indication_when_mixing_valve_1_is_producing_passive_cooling:
+  <<: *optional_running_signal
+  address: 245
+  features: [passive_cooling]
+  enabled: true
+compressor_is_unable_to_speed_up:
+  <<: *diagnostic_signal
+  address: 246
+
+# Additional holding registers from the Thermia 17.1 address lists and subsystem tables.
+# The address lists call these the radiator curve limits, but the installation
+# guide (BWCA01IG0202, §8.1.4/8.1.6) describes them as the min/max supply line
+# temperature, which also applies to floor heating.
+max_limitation_set_point_curve_radiator: &enabled_temp_setting
+  category: config
+  table: holding
+  address: 3
+  format: s16
+  scale: 100
+  device_class: temperature
+  unit: °C
+min_limitation_set_point_curve_radiator:
+  <<: *enabled_temp_setting
+  address: 4
+set_point_heat_curve_y_coordinate_1_highest_outdoor_temperature: &temp_setting
+  <<: *enabled_temp_setting
+  address: 6
+  enabled: false
+set_point_heat_curve_y_coordinate_2:
+  <<: *temp_setting
+  address: 7
+set_point_heat_curve_y_coordinate_3:
+  <<: *temp_setting
+  address: 8
+set_point_heat_curve_y_coordinate_4:
+  <<: *temp_setting
+  address: 9
+set_point_heat_curve_y_coordinate_5:
+  <<: *temp_setting
+  address: 10
+set_point_heat_curve_y_coordinate_6:
+  <<: *temp_setting
+  address: 11
+set_point_heat_curve_y_coordinate_7_lowest_outdoor_temperature:
+  <<: *temp_setting
+  address: 12
+heating_season_stop_temperature:
+  <<: *enabled_temp_setting
+  address: 16
+start_temperature_tap_water:
+  <<: *installer_temp_setting
+  address: 22
+stop_temperature_tap_water:
+  <<: *installer_temp_setting
+  address: 23
+# Installation guide: the available gear count varies by model and gear 0 stops
+# the compressor, so limits must stay within 1 and the reported gear count.
+minimum_allowed_gear_in_heating: &installer_gear_setting
+  table: holding
+  address: 26
+  installer: true
+  category: config
+  gear_limit: true
+  min: 1
+maximum_allowed_gear_in_heating:
+  <<: *installer_gear_setting
+  address: 27
+maximum_allowed_gear_in_tap_water:
+  <<: *installer_gear_setting
+  address: 28
+minimum_allowed_gear_in_tap_water:
+  <<: *installer_gear_setting
+  address: 29
+# The domestic address list gives % for this setpoint, but the mixing valve
+# regulates to a supply temperature (Mega p. 37 and subsystem tables: °C).
+cooling_mix_valve_set_point: &feature_temp_setting
+  <<: *enabled_temp_setting
+  address: 30
+  features: [passive_cooling, active_cooling]
+  enabled: true
+cooling_supply_line_mix_valve_lowest_allowed_opening_degree: &optional_opening_setting
+  table: holding
+  address: 49
+  installer: true
+  category: config
+  features: [passive_cooling, active_cooling]
+  scale: 100
+  unit: '%'
+cooling_supply_line_mix_valve_highest_allowed_opening_degree:
+  <<: *optional_opening_setting
+  address: 50
+pool_charge_set_point:
+  <<: *enabled_temp_setting
+  address: 58
+  features: [pool]
+  enabled: true
+gear_shift_delay_heating: &gear_shift_delay_setting
+  table: holding
+  address: 61
+  installer: true
+  category: config
+  device_class: duration
+  unit: min
+gear_shift_delay_pool:
+  <<: *gear_shift_delay_setting
+  address: 62
+  features: [pool]
+gear_shift_delay_cooling:
+  <<: *gear_shift_delay_setting
+  address: 63
+  features: [active_cooling]
+brine_max_delta_limit:
+  table: holding
+  address: 70
+  installer: true
+  category: config
+  scale: 100
+  device_class: temperature_delta
+  unit: K
+external_additional_heater_start_pid_sum:
+  table: holding
+  address: 75
+  installer: true
+  category: config
+  features: [external_heater]
+  format: s16
+condenser_pump_lowest_allowed_speed: &pump_speed_setting
+  table: holding
+  address: 76
+  installer: true
+  category: config
+  scale: 100
+  unit: '%'
+brine_pump_lowest_allowed_speed:
+  <<: *pump_speed_setting
+  address: 77
+external_additional_heater_stop_pid_sum:
+  table: holding
+  address: 78
+  installer: true
+  category: config
+  features: [external_heater]
+  format: s16
+  scale: 100
+condenser_pump_highest_allowed_speed:
+  <<: *pump_speed_setting
+  address: 79
+brine_pump_highest_allowed_speed:
+  <<: *pump_speed_setting
+  address: 80
+condenser_pump_standby_speed:
+  <<: *pump_speed_setting
+  address: 81
+brine_pump_standby_speed:
+  <<: *pump_speed_setting
+  address: 82
+minimum_allowed_gear_in_pool: &optional_gear_setting
+  <<: *installer_gear_setting
+  address: 85
+  features: [pool]
+maximum_allowed_gear_in_pool:
+  <<: *optional_gear_setting
+  address: 86
+minimum_allowed_gear_in_cooling:
+  <<: *optional_gear_setting
+  address: 87
+  features: [active_cooling]
+maximum_allowed_gear_in_cooling:
+  <<: *optional_gear_setting
+  address: 88
+  features: [active_cooling]
+start_temp_for_cooling:
+  <<: *feature_temp_setting
+  address: 105
+stop_temp_for_cooling:
+  <<: *feature_temp_setting
+  address: 106
+  enabled: false
+min_limitation_set_point_curve_radiator_mix_valve_1:
+  <<: *feature_temp_setting
+  address: 107
+  features: [distribution_circuit_1]
+max_limitation_set_point_curve_radiator_mix_valve_1:
+  <<: *feature_temp_setting
+  address: 108
+  features: [distribution_circuit_1]
+set_point_curve_y_coordinate_1_mix_valve_1_highest_outdoor_temperature: &circuit_1_curve_setting
+  <<: *enabled_temp_setting
+  address: 109
+  features: [distribution_circuit_1]
+set_point_curve_y_coordinate_2_mix_valve_1:
+  <<: *circuit_1_curve_setting
+  address: 110
+set_point_curve_y_coordinate_3_mix_valve_1:
+  <<: *circuit_1_curve_setting
+  address: 111
+set_point_curve_y_coordinate_4_mix_valve_1:
+  <<: *circuit_1_curve_setting
+  address: 112
+set_point_curve_y_coordinate_5_mix_valve_1:
+  <<: *circuit_1_curve_setting
+  address: 113
+set_point_curve_y_coordinate_6_mix_valve_1:
+  <<: *circuit_1_curve_setting
+  address: 114
+set_point_curve_y_coordinate_7_mix_valve_1_lowest_outdoor_temperature:
+  <<: *circuit_1_curve_setting
+  address: 115
+outdoor_temperature_source:
+  table: holding
+  address: 117
+  category: config
+  enabled: false
+  options:
+    0: designated_pt1000_sensor
+    1: bms_register
+# Both manuals §3.4: -50 to 200 °C; every write also signals a fresh reading.
+outdoor_temperature_sensor_bms:
+  <<: *temp_setting
+  address: 118
+  min: -50
+  max: 200
+  always_write: true
+maximum_phase_current: &current_setting
+  table: holding
+  address: 119
+  installer: true
+  category: config
+  features: [electric_meter]
+  device_class: current
+  unit: A
+compressor_current_hysteresis:
+  <<: *current_setting
+  address: 120
+desired_power_consumption_control_control_mode:
+  table: holding
+  address: 124
+  category: config
+  features: [smart_grid]
+  enabled: true
+  options:
+    0: normal
+    1: load_up_or_power_limit
+    2: evu_or_load_up
+    3: boost_or_power_limit
+input_power_limit_during_power_limitation:
+  table: holding
+  address: 125
+  category: config
+  features: [smart_grid]
+  enabled: true
+  scale: 10
+  device_class: power
+  unit: kW
+selected_mode_for_mixing_valve_1:
+  table: holding
+  address: 298
+  installer: true
+  category: config
+  features: [distribution_circuit_1]
+  options:
+    0: heat
+    1: cool
+    2: auto
+set_point_return_temp_from_pool_to_heat_exchanger:
+  <<: *feature_temp_setting
+  address: 299
+  features: [pool]
+  scale: 10
+set_point_pool_hysteresis:
+  table: holding
+  address: 300
+  installer: true
+  category: config
+  features: [pool]
+  scale: 10
+  device_class: temperature_delta
+  unit: K
+set_point_for_supply_line_temp_passive_cooling_with_mixing_valve_1:
+  <<: *feature_temp_setting
+  address: 302
+  features: [passive_cooling]
+set_point_minimum_outdoor_temp_when_cooling_is_permitted:
+  <<: *feature_temp_setting
+  address: 303
+  features: [distribution_circuit_1, passive_cooling, active_cooling]
+  enabled: false
+external_heater_outdoor_temp_limit:
+  <<: *installer_temp_setting
+  address: 304
+  features: [external_heater]
+enabled_immersion_heater:
+  table: holding
+  address: 321
+  installer: true
+  category: config
+  options:
+    0: disable_immersion_heater
+    2: internal_immersion_heater_enabled
+
+# Additional coil registers from the Thermia 17.1 address lists and subsystem tables.
+reset_all_alarms:
+  table: coil
+  address: 3
+  command: true
+  enabled: false
+  category: config
+enable_external_additional_heater: &optional_installer_coil
+  <<: *installer_coil
+  address: 5
+  features: [external_heater]
+enable_flow_switch_pressure_switch:
+  <<: *optional_installer_coil
+  address: 7
+  features: [external_brine_pump]
+enable_tap_water:
+  table: coil
+  address: 8
+  category: config
+enable_heat:
+  table: coil
+  address: 9
+  enabled: false
+  category: config
+enable_active_cooling: &feature_coil
+  table: coil
+  address: 10
+  category: config
+  features: [active_cooling]
+  enabled: true
+enable_mix_valve_1:
+  <<: *feature_coil
+  address: 11
+  features: [distribution_circuit_1]
+enable_hot_gas_pump:
+  <<: *optional_installer_coil
+  address: 14
+  features: [hot_gas_water_heater]
+enable_brine_out_monitoring:
+  <<: *installer_coil
+  address: 20
+enable_brine_pump_continuous_operation:
+  <<: *installer_coil
+  address: 21
+enable_system_circulation_pump:
+  <<: *installer_coil
+  address: 22
+# Both manuals §3.1: switching to additional heater only requires Standby.
+enable_additional_heater_only_no_compressor:
+  table: coil
+  address: 25
+  requires_standby: true
+  enabled: false
+  category: config
+enable_current_limitation:
+  <<: *optional_installer_coil
+  address: 26
+  features: [electric_meter]
+enable_pool:
+  <<: *feature_coil
+  address: 28
+  features: [pool]
+enable_external_additional_heater_for_pool:
+  <<: *optional_installer_coil
+  address: 31
+  features: [pool]
+enable_passive_cooling:
+  <<: *feature_coil
+  address: 33
+  features: [passive_cooling]
+enable_variable_speed_mode_for_condenser_pump:
+  <<: *installer_coil
+  address: 34
+enable_variable_speed_mode_for_brine_pump:
+  <<: *installer_coil
+  address: 35
+enable_outdoor_temp_dependent_for_cooling_with_mixing_valve_1:
+  <<: *optional_installer_coil
+  address: 37
+  features: [passive_cooling]
+enable_internal_brine_pump_to_start_when_cooling_is_active_for_mixing_valve_1:
+  <<: *optional_installer_coil
+  address: 38
+  features: [passive_cooling]
+enable_outdoor_temp_dependent_for_external_heater:
+  <<: *optional_installer_coil
+  address: 39
+enable_brine_in_monitoring:
+  <<: *installer_coil
+  address: 40
+enable_evaporator_freeze_protection:
+  <<: *installer_coil
+  address: 42
+enable_continuous_operation_mode_for_condenser_pump:
+  <<: *installer_coil
+  address: 59
+allow_current_limiter_to_restrict_external_additional_heater:
+  <<: *optional_installer_coil
+  address: 60
+  features: [electric_meter]
+allow_current_limiter_to_restrict_secondary_heat_pump_units:
+  <<: *optional_installer_coil
+  address: 61
+  features: [secondary_units, electric_meter]
