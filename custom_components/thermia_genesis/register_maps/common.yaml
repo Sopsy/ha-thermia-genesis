@@ -1,0 +1,294 @@
+# Sources (Genesis 17.1): domestic = Modbus-protocol-for-Genesis-platform-17.1-Calibra.pdf;
+# Mega = Mega_Mega_E_Modbus_protocol_ACME01UG01202_Genesis_17_1_X029058en.pdf.
+# Addresses use the zero-based Address column, not De Facto Address (both p. 6).
+# Defaults inferred in registers.py: table from top-level key; device_class from unit;
+# state_class on input registers with a unit; category=config on writable registers;
+# category=diagnostic and enabled=false on discrete problem/safety alarms.
+
+input:
+  first_prioritised_demand:
+    address: 1
+    options: &demand_options
+      1: manual_operation
+      2: defrost
+      3: hot_water
+      4: heat
+      5: active_cooling
+      6: pool
+      7: anti_legionella
+      8: passive_cooling
+      98: standby
+      99: no_demand
+      100: "off"
+  currently_running_all_running_demands_bit_field: {address: 2, category: diagnostic, enabled: false}
+  compressor_available_gears: {address: 4, scale: 100, state_class: measurement, precision: 0, category: diagnostic, enabled: false}
+  compressor_speed: {address: 5, unit: rpm, category: diagnostic, enabled: false}
+  # EM3 guide (ACEM302IG0402, §3.2.9) reuses this shunt with buffer tank control.
+  external_additional_heater_current_demand: {address: 6, scale: 100, unit: "%", category: diagnostic, features: [external_heater, buffer_tank], enabled: true}
+  discharge_pipe_temperature: {address: 7, format: s16, scale: 100, unit: °C, category: diagnostic, enabled: false}
+  condenser_in_temperature: {address: 8, format: s16, scale: 100, unit: °C}
+  condenser_out_temperature: {address: 9, format: s16, scale: 100, unit: °C}
+  brine_in_temperature: {address: 10, format: s16, scale: 100, unit: °C, category: diagnostic}
+  brine_out_temperature: {address: 11, format: s16, scale: 100, unit: °C, category: diagnostic}
+  system_supply_line_temperature: {address: 12, format: s16, scale: 100, unit: °C}
+  outdoor_temperature: {address: 13, format: s16, scale: 100, unit: °C}
+  tap_water_top_temperature: {address: 15, format: s16, scale: 100, unit: °C, enabled: false}
+  tap_water_lower_temperature: {address: 16, format: s16, scale: 100, unit: °C, enabled: false}
+  tap_water_weighted_temperature: {address: 17, format: s16, scale: 100, unit: °C}
+  system_supply_line_calculated_set_point: {address: 18, format: s16, scale: 100, unit: °C}
+  selected_heat_curve_system_supply_line: {address: 19, format: s16, scale: 100, unit: °C, category: diagnostic}
+  heat_curve_x_coordinate_1_highest_outdoor_temperature: {address: 20, format: s16, scale: 100, unit: °C, category: diagnostic, enabled: false}
+  heat_curve_x_coordinate_2: {address: 21, format: s16, scale: 100, unit: °C, category: diagnostic, enabled: false}
+  heat_curve_x_coordinate_3: {address: 22, format: s16, scale: 100, unit: °C, category: diagnostic, enabled: false}
+  heat_curve_x_coordinate_4: {address: 23, format: s16, scale: 100, unit: °C, category: diagnostic, enabled: false}
+  heat_curve_x_coordinate_5: {address: 24, format: s16, scale: 100, unit: °C, category: diagnostic, enabled: false}
+  heat_curve_x_coordinate_6: {address: 25, format: s16, scale: 100, unit: °C, category: diagnostic, enabled: false}
+  heat_curve_x_coordinate_7_lowest_outdoor_temperature: {address: 26, format: s16, scale: 100, unit: °C, category: diagnostic, enabled: false}
+  system_return_line_temperature: {address: 27, format: s16, scale: 100, unit: °C, enabled: false}
+  # Signed as on the Genesis display: negative values mean heat is needed.
+  calculated_demand_heat: {address: 30, format: s16, scale: 100, state_class: measurement, category: diagnostic, enabled: false}
+  cooling_season_integral_value: {address: 36, format: s16, state_class: measurement, category: diagnostic, features: [passive_cooling, active_cooling]}
+  condenser_circulation_pump_speed: {address: 39, scale: 100, unit: "%", category: diagnostic, enabled: false}
+  mix_valve_1_supply_line_temperature: {address: 40, format: s16, scale: 100, unit: °C, features: [distribution_circuit_1], enabled: true}
+  buffer_tank_temperature: {address: 41, format: s16, scale: 100, unit: °C, features: [buffer_tank], enabled: true}
+  mix_valve_1_position: {address: 43, scale: 100, unit: "%", category: diagnostic, features: [distribution_circuit_1], enabled: true}
+  brine_circulation_pump_speed: {address: 44, scale: 100, unit: "%", category: diagnostic, enabled: false}
+  compressor_operating_hours: {address: 48, format: u32_msw, unit: h, category: diagnostic}
+  tap_water_operating_hours: {address: 50, format: u32_msw, unit: h, category: diagnostic}
+  external_additional_heater_operating_hours: {address: 52, format: u32_msw, unit: h, category: diagnostic, features: [external_heater], enabled: true}
+  compressor_speed_percent: {address: 54, scale: 100, unit: "%", category: diagnostic}
+  currently_running_second_prioritised_demand: {address: 55, category: diagnostic, enabled: false, options: *demand_options}
+  currently_running_third_prioritised_demand: {address: 56, category: diagnostic, enabled: false, options: *demand_options}
+  compressor_temporarily_blocked_start_restriction_timer: {address: 60, unit: s, category: diagnostic, enabled: false}
+  # Gears are whole numbers even though the register uses scale 100.
+  compressor_current_gear: {address: 61, scale: 100, state_class: measurement, precision: 0, category: diagnostic, enabled: false}
+  queued_demand_first_priority: {address: 62, category: diagnostic, enabled: false, options: *demand_options}
+  queued_demand_second_priority: {address: 63, category: diagnostic, enabled: false, options: *demand_options}
+  queued_demand_third_priority: {address: 64, category: diagnostic, enabled: false, options: *demand_options}
+  queued_demand_fourth_priority: {address: 65, category: diagnostic, enabled: false, options: *demand_options}
+  queued_demand_fifth_priority: {address: 66, category: diagnostic, enabled: false, options: *demand_options}
+  active_step_internal_immersion_heater: {address: 67, state_class: measurement}
+  buffer_tank_charge_set_point: {address: 68, format: s16, scale: 100, unit: °C, features: [buffer_tank], enabled: true}
+  electric_meter_l1_current: {address: 69, format: s16, scale: 100, unit: A, category: diagnostic, features: [electric_meter], enabled: true}
+  electric_meter_l2_current: {address: 70, format: s16, scale: 100, unit: A, category: diagnostic, features: [electric_meter], enabled: true}
+  electric_meter_l3_current: {address: 71, format: s16, scale: 100, unit: A, category: diagnostic, features: [electric_meter], enabled: true}
+  electric_meter_l1_0_voltage: {address: 72, scale: 100, unit: V, category: diagnostic, features: [electric_meter]}
+  electric_meter_l2_0_voltage: {address: 73, scale: 100, unit: V, category: diagnostic, features: [electric_meter]}
+  electric_meter_l3_0_voltage: {address: 74, scale: 100, unit: V, category: diagnostic, features: [electric_meter]}
+  electric_meter_l1_l2_voltage: {address: 75, scale: 10, unit: V, category: diagnostic, features: [electric_meter]}
+  electric_meter_l2_l3_voltage: {address: 76, scale: 10, unit: V, category: diagnostic, features: [electric_meter]}
+  electric_meter_l3_l1_voltage: {address: 77, scale: 10, unit: V, category: diagnostic, features: [electric_meter]}
+  electric_meter_l1_power: {address: 78, format: s16, unit: W, features: [electric_meter], enabled: true}
+  electric_meter_l2_power: {address: 79, format: s16, unit: W, features: [electric_meter], enabled: true}
+  electric_meter_l3_power: {address: 80, format: s16, unit: W, features: [electric_meter], enabled: true}
+  electric_meter_meter_value: {address: 81, unit: kWh, category: diagnostic, features: [electric_meter]}
+  # Both manuals, footnote *4: Smart Grid mode (Mega calls it Comfort mode).
+  current_smart_grid_mode: {address: 82, features: [smart_grid], enabled: true, options: {1: evu, 4: normal, 5: comfort, 6: boost}}
+  electric_meter_kwh_total: {address: 83, format: u32_lsw, scale: 10, unit: kWh, features: [electric_meter], enabled: true}
+  cooling_circuit_supply_line_temperature: {address: 106, format: s16, scale: 100, unit: °C, features: [passive_cooling, active_cooling], enabled: true}
+  pool_supply_line_temperature: {address: 119, format: s16, scale: 100, unit: °C, features: [pool], enabled: true}
+  pool_return_line_temperature: {address: 120, format: s16, scale: 100, unit: °C, features: [pool], enabled: true}
+  room_temperature_sensor: {address: 121, format: s16, scale: 10, unit: °C, features: [room_sensor], enabled: true}
+  bubble_point_high_pressure_temperature: {address: 122, format: s16, scale: 100, unit: °C, category: diagnostic, enabled: false}
+  dew_point_high_pressure_temperature: {address: 123, format: s16, scale: 100, unit: °C, category: diagnostic, enabled: false}
+  dew_point_low_pressure_temperature: {address: 124, format: s16, scale: 100, unit: °C, category: diagnostic, enabled: false}
+  superheat_temperature: {address: 125, format: s16, scale: 100, unit: K, category: diagnostic, enabled: false}
+  sub_cooling_temperature: {address: 126, format: s16, scale: 100, unit: K, category: diagnostic, enabled: false}
+  low_pressure_side_pressure_bar_g: {address: 127, format: s16, scale: 100, unit: bar, category: diagnostic, enabled: false}
+  high_pressure_side_pressure_bar_g: {address: 128, format: s16, scale: 100, unit: bar, category: diagnostic, enabled: false}
+  liquid_line_temperature: {address: 129, format: s16, scale: 100, unit: °C, category: diagnostic, enabled: false}
+  suction_gas_temperature: {address: 130, format: s16, scale: 100, unit: °C, category: diagnostic, enabled: false}
+  heating_season_integral_value: {address: 131, format: s16, state_class: measurement, category: diagnostic, enabled: false}
+  mix_valve_cooling_opening_degree: {address: 137, unit: "%", category: diagnostic, features: [passive_cooling, active_cooling]}
+  desired_gear_for_tap_water: {address: 139, state_class: measurement, category: diagnostic, enabled: false}
+  desired_gear_for_heating: {address: 140, state_class: measurement, category: diagnostic, enabled: false}
+  desired_gear_for_cooling: {address: 141, state_class: measurement, category: diagnostic, features: [active_cooling]}
+  desired_gear_for_pool: {address: 142, state_class: measurement, category: diagnostic, features: [pool]}
+  number_of_available_secondaries_genesis: {address: 143, state_class: measurement, category: diagnostic, features: [secondary_units], enabled: true}
+  total_distributed_gears_to_all_units: {address: 145, state_class: measurement, category: diagnostic, features: [secondary_units]}
+  maximum_gear_out_of_all_the_currently_requested_gears: {address: 146, state_class: measurement, category: diagnostic, enabled: false}
+  desired_temperature_distribution_circuit_mix_valve_1: {address: 147, format: s16, scale: 100, unit: °C, features: [distribution_circuit_1], enabled: true}
+  # Thermia documents these in kW with scale 100, so one step is 10 W.
+  power_output_combined: {address: 157, multiplier: 10, unit: W}
+  power_consumption_combined: {address: 158, multiplier: 10, unit: W}
+  primary_unit_alarm_the_combined_output_of_all_class_d_alarms: {address: 160, category: diagnostic, features: [secondary_units]}
+  primary_unit_alarm_the_primary_unit_has_lost_communication_with_one_or_more_genesis_secondaries: {address: 161, category: diagnostic, features: [secondary_units]}
+  primary_unit_alarm_class_a_alarm_detected_on_the_genesis_secondary_heat_pump_unit: {address: 162, category: diagnostic, features: [secondary_units]}
+  primary_unit_alarm_class_b_alarm_detected_on_the_genesis_secondary_heat_pump_unit: {address: 163, category: diagnostic, features: [secondary_units]}
+  control_software_version_major: {address: 311, category: diagnostic, enabled: false}
+  control_software_version_minor: {address: 312, category: diagnostic, enabled: false}
+  control_software_version_micro: {address: 313, category: diagnostic, enabled: false}
+  expansion_valve_opening_degree: {address: 315, scale: 100, unit: "%", category: diagnostic, enabled: false}
+  inverter_temperature: {address: 319, format: s16, unit: °C, category: diagnostic, enabled: false}
+
+discrete:
+  alarm_active_class_a: {address: 0, device_class: problem}
+  alarm_active_class_b: {address: 1, device_class: problem}
+  alarm_active_class_c: {address: 2, device_class: problem}
+  alarm_active_class_d_genesis_secondary: {address: 3, device_class: problem, features: [secondary_units]}
+  high_pressure_switch_alarm: {address: 9, device_class: problem}
+  low_pressure_level_alarm: {address: 10, device_class: problem}
+  high_discharge_pipe_temperature_alarm: {address: 11, device_class: problem}
+  operating_pressure_limit_indication: {address: 12, category: diagnostic, enabled: false}
+  discharge_pipe_sensor_alarm: {address: 13, device_class: problem}
+  liquid_line_sensor_alarm: {address: 14, device_class: problem}
+  suction_gas_sensor_alarm: {address: 15, device_class: problem}
+  flow_pressure_switch_alarm: {address: 16, device_class: problem, features: [external_brine_pump]}
+  power_input_phase_detection_alarm: {address: 22, device_class: problem}
+  inverter_unit_alarm: {address: 23, device_class: problem}
+  system_supply_low_temperature_alarm: {address: 24, device_class: problem}
+  compressor_low_speed_alarm: {address: 25, device_class: problem}
+  low_super_heat_alarm: {address: 26, device_class: problem}
+  pressure_ratio_out_of_range_alarm: {address: 27, device_class: problem}
+  compressor_pressure_outside_envelope_alarm: {address: 28, device_class: problem}
+  brine_temperature_out_of_range_alarm: {address: 29, device_class: problem}
+  brine_in_sensor_alarm: {address: 30, device_class: problem}
+  brine_out_sensor_alarm: {address: 31, device_class: problem}
+  condenser_in_sensor_alarm: {address: 32, device_class: problem}
+  condenser_out_sensor_alarm: {address: 33, device_class: problem}
+  outdoor_sensor_alarm: {address: 34, device_class: problem}
+  system_supply_line_sensor_alarm: {address: 35, device_class: problem}
+  mix_valve_1_supply_line_sensor_alarm: {address: 36, device_class: problem, features: [distribution_circuit_1]}
+  cooling_supply_line_sensor_alarm: {address: 47, device_class: problem, features: [passive_cooling, active_cooling]}
+  brine_delta_out_of_range_alarm: {address: 49, device_class: problem}
+  tap_water_mid_sensor_alarm: {address: 50, device_class: problem}
+  brine_in_low_temperature_alarm: {address: 56, device_class: problem}
+  brine_out_low_temperature_alarm: {address: 57, device_class: problem}
+  mix_valve_1_supply_temperature_deviation_alarm: {address: 60, device_class: problem, features: [distribution_circuit_1]}
+  sum_alarm: {address: 66, device_class: problem}
+  cooling_circuit_supply_line_temperature_deviation_alarm: {address: 67, device_class: problem, features: [passive_cooling, active_cooling]}
+  temperature_room_sensor_alarm: {address: 74, device_class: problem, features: [room_sensor]}
+  inverter_unit_communication_alarm: {address: 75, device_class: problem}
+  pool_return_line_sensor_alarm: {address: 76, device_class: problem, features: [pool]}
+  external_stop_for_pool_read_only: {address: 77, category: diagnostic, features: [pool]}
+  external_start_brine_pump_read_only: {address: 78, category: diagnostic, features: [external_brine_pump]}
+  external_relay_for_brine_ground_water_pump: {address: 79, device_class: running, category: diagnostic, features: [external_brine_pump], enabled: true}
+  genesis_secondary_unit_alarm_this_specific_secondary_unit_can_t_communicate_with_the_primary: {address: 83, device_class: problem, features: [secondary_units]}
+  primary_unit_alarm_the_primary_has_detected_other_primary: {address: 84, device_class: problem, features: [secondary_units]}
+  primary_unit_alarm_the_primary_has_not_detected_all_secondary_units: {address: 85, device_class: problem, features: [secondary_units]}
+  oil_boost_in_progress: {address: 86, device_class: running, category: diagnostic, enabled: false}
+  tap_water_top_sensor_alarm: {address: 87, device_class: problem}
+  compressor_control_signal: {address: 199, device_class: running, category: diagnostic}
+  smart_grid_1_evu_input: {address: 201, category: diagnostic, features: [smart_grid]}
+  external_alarm_input: {address: 202, device_class: problem}
+  smart_grid_2: {address: 204, category: diagnostic, features: [smart_grid]}
+  external_additional_heater_control_signal: {address: 206, device_class: running, category: diagnostic, features: [external_heater]}
+  mix_valve_1_circulation_pump_control_signal: {address: 209, device_class: running, category: diagnostic, features: [distribution_circuit_1]}
+  condenser_pump_on_off_control: {address: 210, device_class: running, category: diagnostic, enabled: false}
+  system_circulation_pump_control_signal: {address: 211, device_class: running, category: diagnostic, enabled: false}
+  brine_pump_on_off_control: {address: 218, device_class: running, category: diagnostic, enabled: false}
+  external_heater_circulation_pump_control_signal: {address: 219, device_class: running, category: diagnostic, features: [external_heater]}
+  heating_season_winter_active: {address: 220, category: diagnostic}
+  external_additional_heater_active: {address: 221, device_class: running, features: [external_heater], enabled: true}
+  heat_pump_stopping: {address: 224, category: diagnostic, enabled: false}
+  heat_pump_ok_to_start: {address: 225, category: diagnostic, enabled: false}
+  pool_directional_valve_position: {address: 235, category: diagnostic, features: [pool]}
+  cooling_circuit_circulation_pump_control_signal: {address: 236, device_class: running, category: diagnostic, features: [passive_cooling, active_cooling]}
+  surplus_heat_directional_valve_position: {address: 238, category: diagnostic, enabled: false}
+  cooling_circuit_regulation_control_signal: {address: 240, device_class: running, category: diagnostic, features: [passive_cooling, active_cooling]}
+  active_cooling_directional_valve_position_borehole_disconnected: {address: 242, category: diagnostic, features: [active_cooling]}
+  indication_when_mixing_valve_1_is_producing_passive_cooling: {address: 245, device_class: running, category: diagnostic, features: [passive_cooling], enabled: true}
+  compressor_is_unable_to_speed_up: {address: 246, category: diagnostic, enabled: false}
+
+holding:
+  operational_mode: {address: 0, category: null, options: {1: "off", 2: standby, 3: auto}}
+  # Installation guide (BWCA01IG0202, §8.1.4/8.1.6): applies to radiators and floor heating.
+  max_limitation_set_point_curve_radiator: {address: 3, format: s16, scale: 100, unit: °C}
+  min_limitation_set_point_curve_radiator: {address: 4, format: s16, scale: 100, unit: °C}
+  comfort_wheel_setting: {address: 5, format: s16, scale: 100, unit: °C, device_class: null, category: null}
+  set_point_heat_curve_y_coordinate_1_highest_outdoor_temperature: {address: 6, format: s16, scale: 100, unit: °C, enabled: false}
+  set_point_heat_curve_y_coordinate_2: {address: 7, format: s16, scale: 100, unit: °C, enabled: false}
+  set_point_heat_curve_y_coordinate_3: {address: 8, format: s16, scale: 100, unit: °C, enabled: false}
+  set_point_heat_curve_y_coordinate_4: {address: 9, format: s16, scale: 100, unit: °C, enabled: false}
+  set_point_heat_curve_y_coordinate_5: {address: 10, format: s16, scale: 100, unit: °C, enabled: false}
+  set_point_heat_curve_y_coordinate_6: {address: 11, format: s16, scale: 100, unit: °C, enabled: false}
+  set_point_heat_curve_y_coordinate_7_lowest_outdoor_temperature: {address: 12, format: s16, scale: 100, unit: °C, enabled: false}
+  heating_season_stop_temperature: {address: 16, format: s16, scale: 100, unit: °C}
+  start_temperature_tap_water: {address: 22, format: s16, scale: 100, unit: °C, installer: true}
+  stop_temperature_tap_water: {address: 23, format: s16, scale: 100, unit: °C, installer: true}
+  # Gear 0 stops the compressor, so limits must stay within 1 and the reported gear count.
+  minimum_allowed_gear_in_heating: {address: 26, min: 1, installer: true, gear_limit: true}
+  maximum_allowed_gear_in_heating: {address: 27, min: 1, installer: true, gear_limit: true}
+  maximum_allowed_gear_in_tap_water: {address: 28, min: 1, installer: true, gear_limit: true}
+  minimum_allowed_gear_in_tap_water: {address: 29, min: 1, installer: true, gear_limit: true}
+  # Domestic list gives %, but the valve regulates supply temperature (Mega p. 37: °C).
+  cooling_mix_valve_set_point: {address: 30, format: s16, scale: 100, unit: °C, features: [passive_cooling, active_cooling], enabled: true}
+  cooling_supply_line_mix_valve_lowest_allowed_opening_degree: {address: 49, scale: 100, unit: "%", installer: true, features: [passive_cooling, active_cooling]}
+  cooling_supply_line_mix_valve_highest_allowed_opening_degree: {address: 50, scale: 100, unit: "%", installer: true, features: [passive_cooling, active_cooling]}
+  pool_charge_set_point: {address: 58, format: s16, scale: 100, unit: °C, features: [pool], enabled: true}
+  # Domestic list gives minutes, but Mega and the Genesis display use seconds.
+  gear_shift_delay_heating: {address: 61, unit: s, installer: true}
+  gear_shift_delay_pool: {address: 62, unit: s, installer: true, features: [pool]}
+  gear_shift_delay_cooling: {address: 63, unit: s, installer: true, features: [active_cooling]}
+  brine_in_high_alarm_limit: {address: 67, format: s16, scale: 100, unit: °C, installer: true}
+  brine_in_low_alarm_limit: {address: 68, format: s16, scale: 100, unit: °C, installer: true}
+  brine_out_low_alarm_limit: {address: 69, format: s16, scale: 100, unit: °C, installer: true}
+  brine_max_delta_limit: {address: 70, scale: 100, unit: K, installer: true}
+  external_additional_heater_start_pid_sum: {address: 75, format: s16, installer: true, features: [external_heater]}
+  condenser_pump_lowest_allowed_speed: {address: 76, scale: 100, unit: "%", installer: true}
+  brine_pump_lowest_allowed_speed: {address: 77, scale: 100, unit: "%", installer: true}
+  external_additional_heater_stop_pid_sum: {address: 78, format: s16, scale: 100, installer: true, features: [external_heater]}
+  condenser_pump_highest_allowed_speed: {address: 79, scale: 100, unit: "%", installer: true}
+  brine_pump_highest_allowed_speed: {address: 80, scale: 100, unit: "%", installer: true}
+  condenser_pump_standby_speed: {address: 81, scale: 100, unit: "%", installer: true}
+  brine_pump_standby_speed: {address: 82, scale: 100, unit: "%", installer: true}
+  minimum_allowed_gear_in_pool: {address: 85, min: 1, installer: true, features: [pool], gear_limit: true}
+  maximum_allowed_gear_in_pool: {address: 86, min: 1, installer: true, features: [pool], gear_limit: true}
+  minimum_allowed_gear_in_cooling: {address: 87, min: 1, installer: true, features: [active_cooling], gear_limit: true}
+  maximum_allowed_gear_in_cooling: {address: 88, min: 1, installer: true, features: [active_cooling], gear_limit: true}
+  start_temp_for_cooling: {address: 105, format: s16, scale: 100, unit: °C, features: [passive_cooling, active_cooling], enabled: true}
+  stop_temp_for_cooling: {address: 106, format: s16, scale: 100, unit: °C, features: [passive_cooling, active_cooling]}
+  min_limitation_set_point_curve_radiator_mix_valve_1: {address: 107, format: s16, scale: 100, unit: °C, features: [distribution_circuit_1], enabled: true}
+  max_limitation_set_point_curve_radiator_mix_valve_1: {address: 108, format: s16, scale: 100, unit: °C, features: [distribution_circuit_1], enabled: true}
+  set_point_curve_y_coordinate_1_mix_valve_1_highest_outdoor_temperature: {address: 109, format: s16, scale: 100, unit: °C, features: [distribution_circuit_1]}
+  set_point_curve_y_coordinate_2_mix_valve_1: {address: 110, format: s16, scale: 100, unit: °C, features: [distribution_circuit_1]}
+  set_point_curve_y_coordinate_3_mix_valve_1: {address: 111, format: s16, scale: 100, unit: °C, features: [distribution_circuit_1]}
+  set_point_curve_y_coordinate_4_mix_valve_1: {address: 112, format: s16, scale: 100, unit: °C, features: [distribution_circuit_1]}
+  set_point_curve_y_coordinate_5_mix_valve_1: {address: 113, format: s16, scale: 100, unit: °C, features: [distribution_circuit_1]}
+  set_point_curve_y_coordinate_6_mix_valve_1: {address: 114, format: s16, scale: 100, unit: °C, features: [distribution_circuit_1]}
+  set_point_curve_y_coordinate_7_mix_valve_1_lowest_outdoor_temperature: {address: 115, format: s16, scale: 100, unit: °C, features: [distribution_circuit_1]}
+  fixed_system_supply_set_point: {address: 116, format: s16, scale: 100, unit: °C, installer: true}
+  outdoor_temperature_source: {address: 117, enabled: false, options: {0: designated_pt1000_sensor, 1: bms_register}}
+  # Both manuals §3.4: -50 to 200 °C; every write also signals a fresh reading.
+  outdoor_temperature_sensor_bms: {address: 118, format: s16, scale: 100, unit: °C, min: -50, max: 200, enabled: false, always_write: true}
+  maximum_phase_current: {address: 119, unit: A, installer: true, features: [electric_meter]}
+  compressor_current_hysteresis: {address: 120, unit: A, installer: true, features: [electric_meter]}
+  desired_power_consumption_control_control_mode: {address: 124, features: [smart_grid], enabled: true, options: {0: normal, 1: load_up_or_power_limit, 2: evu_or_load_up, 3: boost_or_power_limit}}
+  input_power_limit_during_power_limitation: {address: 125, scale: 10, unit: kW, features: [smart_grid], enabled: true}
+  selected_mode_for_mixing_valve_1: {address: 298, installer: true, features: [distribution_circuit_1], options: {0: heat, 1: cool, 2: auto}}
+  set_point_return_temp_from_pool_to_heat_exchanger: {address: 299, format: s16, scale: 10, unit: °C, features: [pool], enabled: true}
+  set_point_pool_hysteresis: {address: 300, scale: 10, unit: K, installer: true, features: [pool]}
+  set_point_for_supply_line_temp_passive_cooling_with_mixing_valve_1: {address: 302, format: s16, scale: 100, unit: °C, features: [passive_cooling], enabled: true}
+  set_point_minimum_outdoor_temp_when_cooling_is_permitted: {address: 303, format: s16, scale: 100, unit: °C, features: [distribution_circuit_1, passive_cooling, active_cooling]}
+  external_heater_outdoor_temp_limit: {address: 304, format: s16, scale: 100, unit: °C, installer: true, features: [external_heater]}
+  enabled_immersion_heater: {address: 321, installer: true, options: {0: disable_immersion_heater, 2: internal_immersion_heater_enabled}}
+
+coil:
+  reset_all_alarms: {address: 3, enabled: false, command: true}
+  enable_external_additional_heater: {address: 5, installer: true, features: [external_heater]}
+  enable_flow_switch_pressure_switch: {address: 7, installer: true, features: [external_brine_pump]}
+  enable_tap_water: {address: 8}
+  enable_heat: {address: 9, enabled: false}
+  enable_active_cooling: {address: 10, features: [active_cooling], enabled: true}
+  enable_mix_valve_1: {address: 11, features: [distribution_circuit_1], enabled: true}
+  enable_hot_gas_pump: {address: 14, installer: true, features: [hot_gas_water_heater]}
+  enable_brine_out_monitoring: {address: 20, installer: true}
+  enable_brine_pump_continuous_operation: {address: 21, installer: true}
+  enable_system_circulation_pump: {address: 22, installer: true}
+  # Both manuals §3.1: switching to additional heater only requires Standby.
+  enable_additional_heater_only_no_compressor: {address: 25, enabled: false, requires_standby: true}
+  enable_current_limitation: {address: 26, installer: true, features: [electric_meter]}
+  enable_pool: {address: 28, features: [pool], enabled: true}
+  enable_external_additional_heater_for_pool: {address: 31, installer: true, features: [pool]}
+  enable_passive_cooling: {address: 33, features: [passive_cooling], enabled: true}
+  enable_variable_speed_mode_for_condenser_pump: {address: 34, installer: true}
+  enable_variable_speed_mode_for_brine_pump: {address: 35, installer: true}
+  enable_outdoor_temp_dependent_for_cooling_with_mixing_valve_1: {address: 37, installer: true, features: [passive_cooling]}
+  enable_internal_brine_pump_to_start_when_cooling_is_active_for_mixing_valve_1: {address: 38, installer: true, features: [passive_cooling]}
+  enable_outdoor_temp_dependent_for_external_heater: {address: 39, installer: true, features: [external_heater]}
+  enable_brine_in_monitoring: {address: 40, installer: true}
+  enable_fixed_system_supply_set_point: {address: 41, installer: true}
+  enable_evaporator_freeze_protection: {address: 42, installer: true}
+  enable_continuous_operation_mode_for_condenser_pump: {address: 59, installer: true}
+  allow_current_limiter_to_restrict_external_additional_heater: {address: 60, installer: true, features: [electric_meter]}
+  allow_current_limiter_to_restrict_secondary_heat_pump_units: {address: 61, installer: true, features: [secondary_units, electric_meter]}

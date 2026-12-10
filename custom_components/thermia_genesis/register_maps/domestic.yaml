@@ -1,0 +1,16 @@
+# Domestic profile overrides and additions (Atlas, Calibra series, Diplomat Inverter).
+# Sources: Modbus-protocol-for-Genesis-platform-17.1-Calibra.pdf; BWCA01UG0202.
+
+input:
+  # Listed as EM on domestic models.
+  system_supply_line_temperature: {enabled: false}
+  hgw_supply_line_temperature: {address: 45, format: s16, scale: 100, unit: °C, features: [hot_gas_water_heater], enabled: true}
+  tap_water_valve_position_hgw_mix_valve_position: {address: 47, unit: "%", category: diagnostic, features: [hot_gas_water_heater], enabled: true}
+
+discrete:
+  hgw_sensor_alarm: {address: 52, device_class: problem, features: [hot_gas_water_heater]}
+  brine_in_high_temperature_alarm: {address: 55, device_class: problem}
+  hgw_regulation_control_signal: {address: 223, device_class: running, category: diagnostic, features: [hot_gas_water_heater]}
+
+coil:
+  enable_hgw: {address: 6, installer: true, features: [hot_gas_water_heater]}

@@ -1,0 +1,241 @@
+# Mega / Mega E profile overrides and additions.
+# Source: Mega_Mega_E_Modbus_protocol_ACME01UG01202_Genesis_17_1_X029058en.pdf.
+
+input:
+  external_brine_pump_control_brine_in_temperature: {address: 31, format: s16, scale: 100, unit: °C, category: diagnostic, features: [external_brine_pump], enabled: true}
+  external_brine_pump_control_brine_out_temperature: {address: 32, format: s16, scale: 100, unit: °C, category: diagnostic, features: [external_brine_pump], enabled: true}
+  external_brine_pump_control_pump_speed_in_percent: {address: 33, scale: 100, unit: "%", category: diagnostic, features: [external_brine_pump], enabled: true}
+  hot_water_directional_valve_position: {address: 47, unit: "%", category: diagnostic, enabled: false}
+  software_version_major: {address: 57, category: diagnostic, enabled: false}
+  software_version_minor: {address: 58, category: diagnostic, enabled: false}
+  software_version_micro: {address: 59, category: diagnostic, enabled: false}
+  active_step_internal_immersion_heater: {features: [internal_immersion_heater], enabled: true}
+  wcs_valve_position: {address: 85, scale: 100, unit: "%", category: diagnostic, features: [water_circulation], enabled: true}
+  twc_valve_position: {address: 86, scale: 100, unit: "%", category: diagnostic, features: [tap_water_controller], enabled: true}
+  mix_valve_2_position: {address: 87, scale: 100, unit: "%", category: diagnostic, features: [distribution_circuit_2], enabled: true}
+  mix_valve_3_position: {address: 88, scale: 100, unit: "%", category: diagnostic, features: [distribution_circuit_3], enabled: true}
+  mix_valve_4_position: {address: 89, scale: 100, unit: "%", category: diagnostic, features: [distribution_circuit_4], enabled: true}
+  mix_valve_5_position: {address: 90, scale: 100, unit: "%", category: diagnostic, features: [distribution_circuit_5], enabled: true}
+  dew_point_room: {address: 91, format: s16, scale: 100, unit: °C, features: [room_sensor, passive_cooling, active_cooling]}
+  cooling_supply_line_mix_valve_position: {address: 92, scale: 100, unit: "%", category: diagnostic, features: [passive_cooling, active_cooling]}
+  surplus_heat_fan_speed: {address: 93, scale: 100, unit: "%", category: diagnostic, features: [surplus_heat], enabled: true}
+  pool_supply_line_mix_valve_position: {address: 94, scale: 100, unit: "%", category: diagnostic, features: [pool]}
+  twc_supply_line_temperature: {address: 95, format: s16, scale: 100, unit: °C, features: [tap_water_controller], enabled: true}
+  twc_return_temperature: {address: 96, format: s16, scale: 100, unit: °C, features: [tap_water_controller], enabled: true}
+  wcs_return_line_temperature: {address: 97, format: s16, scale: 100, unit: °C, features: [water_circulation], enabled: true}
+  twc_end_tank_temperature: {address: 98, format: s16, scale: 100, unit: °C, features: [tap_water_controller], enabled: true}
+  mix_valve_2_supply_line_temperature: {address: 99, format: s16, scale: 100, unit: °C, features: [distribution_circuit_2], enabled: true}
+  mix_valve_3_supply_line_temperature: {address: 100, format: s16, scale: 100, unit: °C, features: [distribution_circuit_3], enabled: true}
+  mix_valve_4_supply_line_temperature: {address: 101, format: s16, scale: 100, unit: °C, features: [distribution_circuit_4], enabled: true}
+  cooling_circuit_return_line_temperature: {address: 103, format: s16, scale: 100, unit: °C, features: [passive_cooling, active_cooling], enabled: true}
+  cooling_tank_temperature: {address: 104, format: s16, scale: 100, unit: °C, features: [passive_cooling, active_cooling]}
+  cooling_tank_return_line_temperature: {address: 105, format: s16, scale: 100, unit: °C, features: [passive_cooling, active_cooling]}
+  mix_valve_5_supply_line_temperature: {address: 107, format: s16, scale: 100, unit: °C, features: [distribution_circuit_5], enabled: true}
+  mix_valve_2_return_line_temperature: {address: 109, format: s16, scale: 100, unit: °C, features: [distribution_circuit_2], enabled: true}
+  mix_valve_2_room_temperature: {address: 110, format: s16, scale: 100, unit: °C, features: [distribution_circuit_2]}
+  mix_valve_3_return_line_temperature: {address: 111, format: s16, scale: 100, unit: °C, features: [distribution_circuit_3], enabled: true}
+  mix_valve_3_room_temperature: {address: 112, format: s16, scale: 100, unit: °C, features: [distribution_circuit_3]}
+  mix_valve_4_return_line_temperature: {address: 113, format: s16, scale: 100, unit: °C, features: [distribution_circuit_4], enabled: true}
+  mix_valve_4_room_temperature: {address: 114, format: s16, scale: 100, unit: °C, features: [distribution_circuit_4]}
+  mix_valve_5_return_line_temperature: {address: 115, format: s16, scale: 100, unit: °C, features: [distribution_circuit_5], enabled: true}
+  mix_valve_5_room_temperature: {address: 116, format: s16, scale: 100, unit: °C, features: [distribution_circuit_5]}
+  surplus_heat_return_line_temperature: {address: 117, format: s16, scale: 100, unit: °C, features: [surplus_heat], enabled: true}
+  surplus_heat_supply_line_temperature: {address: 118, format: s16, scale: 100, unit: °C, features: [surplus_heat], enabled: true}
+  p_value_for_gear_shifting_and_demand_calculation: {address: 132, format: s16, scale: 100, state_class: measurement, category: diagnostic, enabled: false}
+  i_value_for_gear_shifting_and_demand_calculation: {address: 133, format: s16, scale: 100, state_class: measurement, category: diagnostic, enabled: false}
+  d_value_for_gear_shifting_and_demand_calculation: {address: 134, format: s16, scale: 100, state_class: measurement, category: diagnostic, enabled: false}
+  i_value_for_compressor_on_off_buffer_tank: {address: 135, format: s16, scale: 100, state_class: measurement, category: diagnostic, features: [buffer_tank]}
+  p_value_for_compressor_on_off_buffer_tank: {address: 136, format: s16, scale: 100, state_class: measurement, category: diagnostic, features: [buffer_tank]}
+  number_of_available_secondaries_legacy: {address: 144, state_class: measurement, category: diagnostic, features: [secondary_units], enabled: true}
+  desired_temperature_distribution_circuit_mix_valve_2: {address: 148, format: s16, scale: 100, unit: °C, features: [distribution_circuit_2], enabled: true}
+  desired_temperature_distribution_circuit_mix_valve_3: {address: 149, format: s16, scale: 100, unit: °C, features: [distribution_circuit_3], enabled: true}
+  desired_temperature_distribution_circuit_mix_valve_4: {address: 150, format: s16, scale: 100, unit: °C, features: [distribution_circuit_4], enabled: true}
+  desired_temperature_distribution_circuit_mix_valve_5: {address: 151, format: s16, scale: 100, unit: °C, features: [distribution_circuit_5], enabled: true}
+  disconnect_hot_gas_end_tank: {address: 152, category: diagnostic, features: [hot_gas_water_heater], enabled: true, options: {0: connected, 1: disconnected}}
+  legacy_heat_pump_compressor_running_bit_field: {address: 153, category: diagnostic, features: [secondary_units]}
+  legacy_heat_pump_reporting_alarm_bit_field: {address: 154, category: diagnostic, features: [secondary_units]}
+  legacy_heat_pump_start_signal_bit_field: {address: 155, category: diagnostic, features: [secondary_units]}
+  legacy_heat_pump_tap_water_signal_bit_field: {address: 156, category: diagnostic, features: [secondary_units]}
+  primary_unit_alarm_the_combined_output_of_all_class_e_alarms: {address: 170, category: diagnostic, features: [secondary_units]}
+  primary_unit_alarm_general_legacy_heat_pump_alarm: {address: 171, category: diagnostic, features: [secondary_units]}
+  primary_unit_alarm_the_primary_unit_can_not_communicate_with_the_corresponding_expansion_card_for_the_legacy_heat_pump: {address: 173, category: diagnostic, features: [secondary_units]}
+  ventilation_test_status: {address: 413, category: diagnostic, features: [refrigerant_safety], enabled: true, options: {0: not_initiated, 1: ventilation_test_in_progress, 2: latest_ventilation_test_was_successful, 3: latest_ventilation_test_failed, 65535: no_recorded_test}}
+  surplus_heat_mixing_valve_position: {address: 414, scale: 100, unit: "%", category: diagnostic, features: [surplus_heat], enabled: true}
+  distribution_circuit_2_humidity: {address: 422, scale: 100, unit: "%", device_class: humidity, features: [distribution_circuit_2]}
+  distribution_circuit_3_humidity: {address: 423, scale: 100, unit: "%", device_class: humidity, features: [distribution_circuit_3]}
+  distribution_circuit_4_humidity: {address: 424, scale: 100, unit: "%", device_class: humidity, features: [distribution_circuit_4]}
+  distribution_circuit_5_humidity: {address: 425, scale: 100, unit: "%", device_class: humidity, features: [distribution_circuit_5]}
+
+discrete:
+  alarm_active_class_e_legacy_secondary: {address: 4, device_class: problem, features: [secondary_units]}
+  mix_valve_2_supply_line_sensor_alarm: {address: 37, device_class: problem, features: [distribution_circuit_2]}
+  mix_valve_3_supply_line_sensor_alarm: {address: 38, device_class: problem, features: [distribution_circuit_3]}
+  mix_valve_4_supply_line_sensor_alarm: {address: 39, device_class: problem, features: [distribution_circuit_4]}
+  mix_valve_5_supply_line_sensor_alarm: {address: 40, device_class: problem, features: [distribution_circuit_5]}
+  wcs_return_line_sensor_alarm: {address: 44, device_class: problem, features: [water_circulation]}
+  twc_supply_line_sensor_alarm: {address: 45, device_class: problem, features: [tap_water_controller]}
+  cooling_tank_sensor_alarm: {address: 46, device_class: problem, features: [passive_cooling, active_cooling]}
+  cooling_circuit_return_line_sensor_alarm: {address: 48, device_class: problem, features: [passive_cooling, active_cooling]}
+  twc_circulation_return_sensor_alarm: {address: 51, device_class: problem, features: [tap_water_controller]}
+  twc_circulation_return_low_temperature_alarm: {address: 58, device_class: problem, features: [tap_water_controller]}
+  twc_supply_low_temperature_alarm: {address: 59, device_class: problem, features: [tap_water_controller]}
+  mix_valve_2_supply_temperature_deviation_alarm: {address: 61, device_class: problem, features: [distribution_circuit_2]}
+  mix_valve_3_supply_temperature_deviation_alarm: {address: 62, device_class: problem, features: [distribution_circuit_3]}
+  mix_valve_4_supply_temperature_deviation_alarm: {address: 63, device_class: problem, features: [distribution_circuit_4]}
+  mix_valve_5_supply_temperature_deviation_alarm: {address: 64, device_class: problem, features: [distribution_circuit_5]}
+  wcs_return_line_temperature_deviation_alarm: {address: 65, device_class: problem, features: [water_circulation]}
+  cooling_tank_temperature_deviation_alarm: {address: 68, device_class: problem, features: [passive_cooling, active_cooling]}
+  surplus_heat_temperature_deviation_alarm: {address: 69, device_class: problem, features: [surplus_heat]}
+  humidity_room_sensor_alarm: {address: 70, device_class: problem, features: [room_sensor, passive_cooling, active_cooling]}
+  surplus_heat_supply_line_sensor_alarm: {address: 71, device_class: problem, features: [surplus_heat]}
+  surplus_heat_return_line_sensor_alarm: {address: 72, device_class: problem, features: [surplus_heat]}
+  cooling_tank_return_line_sensor_alarm: {address: 73, device_class: problem, features: [passive_cooling, active_cooling]}
+  tap_water_end_tank_sensor_alarm: {address: 81, device_class: problem}
+  hot_gas_circulation_pump_control_signal: {address: 213, device_class: running, category: diagnostic, features: [hot_gas_water_heater], enabled: true}
+  twc_supply_line_circulation_pump_control_signal: {address: 230, device_class: running, category: diagnostic, features: [tap_water_controller]}
+  wcs_regulation_control_signal: {address: 232, device_class: running, category: diagnostic, features: [water_circulation]}
+  wcs_circulation_pump_control_signal: {address: 233, device_class: running, category: diagnostic, features: [water_circulation]}
+  twc_end_tank_heater_control_signal: {address: 234, device_class: running, category: diagnostic, features: [tap_water_controller]}
+  pool_circulation_pump_control_signal: {address: 237, device_class: running, category: diagnostic, features: [pool]}
+  surplus_heat_directional_valve_position: {features: [surplus_heat]}
+  surplus_heat_circulation_pump_control_signal: {address: 239, device_class: running, category: diagnostic, features: [surplus_heat]}
+  surplus_heat_regulation_control_signal: {address: 241, device_class: running, category: diagnostic, features: [surplus_heat]}
+  passive_active_cooling_directional_valve_position_cooling_tank_connected: {address: 243, category: diagnostic, features: [passive_cooling, active_cooling]}
+  pool_regulation_control_signal: {address: 244, device_class: running, category: diagnostic, features: [pool]}
+  refrigerant_safety_module_internal_failure_10248: {address: 247, device_class: problem, features: [refrigerant_safety]}
+  refrigerant_safety_module_internal_failure_10249: {address: 248, device_class: problem, features: [refrigerant_safety]}
+  ventilation_test_failed_pressure_sensor_triggered_prior_to_started_test: {address: 249, device_class: problem, features: [refrigerant_safety]}
+  ventilation_test_failed_pressure_sensor_did_not_trigger_during_the_test: {address: 250, device_class: problem, features: [refrigerant_safety]}
+  refrigerant_leakage_detected: {address: 251, device_class: safety, features: [refrigerant_safety]}
+  refrigerant_leakage_sensor_failure: {address: 252, device_class: problem, features: [refrigerant_safety]}
+  refrigerant_safety_module_communication_error: {address: 253, device_class: problem, features: [refrigerant_safety]}
+  ventilation_test_failed: {address: 254, device_class: problem, features: [refrigerant_safety]}
+  distribution_circuit_2_pump_control_signal: {address: 270, device_class: running, category: diagnostic, features: [distribution_circuit_2]}
+  distribution_circuit_3_pump_control_signal: {address: 271, device_class: running, category: diagnostic, features: [distribution_circuit_3]}
+  distribution_circuit_4_pump_control_signal: {address: 272, device_class: running, category: diagnostic, features: [distribution_circuit_4]}
+  distribution_circuit_5_pump_control_signal: {address: 273, device_class: running, category: diagnostic, features: [distribution_circuit_5]}
+  compressor_allowed_to_run_status: {address: 274, category: diagnostic, enabled: false}
+
+holding:
+  # Mega pp. 17, 28: comfort wheel settings are transmitted with a +20 K offset.
+  comfort_wheel_setting: {offset: -20, unit: K}
+  twc_mix_valve_set_point: {address: 31, format: s16, scale: 100, unit: °C, features: [tap_water_controller], enabled: true}
+  wcs_return_line_set_point: {address: 32, format: s16, scale: 100, unit: °C, features: [water_circulation], enabled: true}
+  twc_mix_valve_lowest_allowed_opening_degree: {address: 33, scale: 100, unit: "%", installer: true, features: [tap_water_controller]}
+  twc_mix_valve_highest_allowed_opening_degree: {address: 34, scale: 100, unit: "%", installer: true, features: [tap_water_controller]}
+  twc_start_temperature_immersion_heater: {address: 35, format: s16, scale: 100, unit: °C, installer: true, features: [tap_water_controller]}
+  twc_stop_temperature_immersion_heater: {address: 37, format: s16, scale: 100, unit: °C, installer: true, features: [tap_water_controller]}
+  wcs_mix_valve_lowest_allowed_opening_degree: {address: 38, scale: 100, unit: "%", installer: true, features: [water_circulation]}
+  wcs_mix_valve_highest_allowed_opening_degree: {address: 39, scale: 100, unit: "%", installer: true, features: [water_circulation]}
+  mix_valve_2_lowest_allowed_opening_degree: {address: 40, scale: 100, unit: "%", installer: true, features: [distribution_circuit_2]}
+  mix_valve_2_highest_allowed_opening_degree: {address: 41, scale: 100, unit: "%", installer: true, features: [distribution_circuit_2]}
+  mix_valve_3_lowest_allowed_opening_degree: {address: 42, scale: 100, unit: "%", installer: true, features: [distribution_circuit_3]}
+  mix_valve_3_highest_allowed_opening_degree: {address: 43, scale: 100, unit: "%", installer: true, features: [distribution_circuit_3]}
+  mix_valve_4_lowest_allowed_opening_degree: {address: 44, scale: 100, unit: "%", installer: true, features: [distribution_circuit_4]}
+  mix_valve_4_highest_allowed_opening_degree: {address: 45, scale: 100, unit: "%", installer: true, features: [distribution_circuit_4]}
+  mix_valve_5_lowest_allowed_opening_degree: {address: 46, scale: 100, unit: "%", installer: true, features: [distribution_circuit_5]}
+  mix_valve_5_highest_allowed_opening_degree: {address: 47, scale: 100, unit: "%", installer: true, features: [distribution_circuit_5]}
+  # Address list gives %, but surplus heat table (p. 37) ties it to the return temp sensor.
+  surplus_heat_chiller_set_point: {address: 48, format: s16, scale: 100, unit: °C, installer: true, features: [surplus_heat]}
+  surplus_heat_opening_degree_for_starting_fan_1: {address: 51, scale: 100, unit: "%", installer: true, features: [surplus_heat]}
+  surplus_heat_opening_degree_for_starting_fan_2: {address: 52, scale: 100, unit: "%", installer: true, features: [surplus_heat]}
+  surplus_heat_opening_degree_for_stopping_fan_1: {address: 53, scale: 100, unit: "%", installer: true, features: [surplus_heat]}
+  surplus_heat_opening_degree_for_stopping_fan_2: {address: 54, scale: 100, unit: "%", installer: true, features: [surplus_heat]}
+  surplus_heat_lowest_allowed_opening_degree: {address: 55, scale: 100, unit: "%", installer: true, features: [surplus_heat]}
+  surplus_heat_highest_allowed_opening_degree: {address: 56, scale: 100, unit: "%", installer: true, features: [surplus_heat]}
+  pool_mix_valve_lowest_allowed_opening_degree: {address: 59, scale: 100, unit: "%", installer: true, features: [pool]}
+  pool_mix_valve_highest_allowed_opening_degree: {address: 60, scale: 100, unit: "%", installer: true, features: [pool]}
+  hot_gas_pump_start_temperature_discharge_pipe: {address: 71, format: s16, scale: 100, unit: °C, installer: true, features: [hot_gas_water_heater]}
+  hot_gas_pump_lower_stop_limit_temperature_discharge_pipe: {address: 72, format: s16, scale: 100, unit: °C, installer: true, features: [hot_gas_water_heater]}
+  hot_gas_pump_upper_stop_limit_temperature_discharge_pipe: {address: 73, format: s16, scale: 100, unit: °C, installer: true, features: [hot_gas_water_heater]}
+  condenser_pump_minimum_speed_in_tap_water_operation: {address: 89, scale: 100, unit: "%", installer: true}
+  external_brine_pump_control_desired_delta_temperature: {address: 121, scale: 100, unit: K, installer: true, features: [external_brine_pump]}
+  external_brine_pump_control_minimum_speed: {address: 122, scale: 100, unit: "%", installer: true, features: [external_brine_pump]}
+  external_brine_pump_control_maximum_speed: {address: 123, scale: 100, unit: "%", installer: true, features: [external_brine_pump]}
+  min_limitation_set_point_curve_radiator_mix_valve_2: {address: 199, format: s16, scale: 100, unit: °C, features: [distribution_circuit_2], enabled: true}
+  max_limitation_set_point_curve_radiator_mix_valve_2: {address: 200, format: s16, scale: 100, unit: °C, features: [distribution_circuit_2], enabled: true}
+  set_point_curve_y_coordinate_1_mix_valve_2_highest_outdoor_temperature: {address: 201, format: s16, scale: 100, unit: °C, features: [distribution_circuit_2]}
+  set_point_curve_y_coordinate_2_mix_valve_2: {address: 202, format: s16, scale: 100, unit: °C, features: [distribution_circuit_2]}
+  set_point_curve_y_coordinate_3_mix_valve_2: {address: 203, format: s16, scale: 100, unit: °C, features: [distribution_circuit_2]}
+  set_point_curve_y_coordinate_4_mix_valve_2: {address: 204, format: s16, scale: 100, unit: °C, features: [distribution_circuit_2]}
+  set_point_curve_y_coordinate_5_mix_valve_2: {address: 205, format: s16, scale: 100, unit: °C, features: [distribution_circuit_2]}
+  set_point_curve_y_coordinate_6_mix_valve_2: {address: 206, format: s16, scale: 100, unit: °C, features: [distribution_circuit_2]}
+  set_point_curve_y_coordinate_7_mix_valve_2_lowest_outdoor_temperature: {address: 207, format: s16, scale: 100, unit: °C, features: [distribution_circuit_2]}
+  min_limitation_set_point_curve_radiator_mix_valve_3: {address: 208, format: s16, scale: 100, unit: °C, features: [distribution_circuit_3], enabled: true}
+  max_limitation_set_point_curve_radiator_mix_valve_3: {address: 209, format: s16, scale: 100, unit: °C, features: [distribution_circuit_3], enabled: true}
+  set_point_curve_y_coordinate_1_mix_valve_3_highest_outdoor_temperature: {address: 210, format: s16, scale: 100, unit: °C, features: [distribution_circuit_3]}
+  set_point_curve_y_coordinate_2_mix_valve_3: {address: 211, format: s16, scale: 100, unit: °C, features: [distribution_circuit_3]}
+  set_point_curve_y_coordinate_3_mix_valve_3: {address: 212, format: s16, scale: 100, unit: °C, features: [distribution_circuit_3]}
+  set_point_curve_y_coordinate_4_mix_valve_3: {address: 213, format: s16, scale: 100, unit: °C, features: [distribution_circuit_3]}
+  set_point_curve_y_coordinate_5_mix_valve_3: {address: 214, format: s16, scale: 100, unit: °C, features: [distribution_circuit_3]}
+  set_point_curve_y_coordinate_6_mix_valve_3: {address: 215, format: s16, scale: 100, unit: °C, features: [distribution_circuit_3]}
+  set_point_curve_y_coordinate_7_mix_valve_3_lowest_outdoor_temperature: {address: 216, format: s16, scale: 100, unit: °C, features: [distribution_circuit_3]}
+  min_limitation_set_point_curve_radiator_mix_valve_4: {address: 239, format: s16, scale: 100, unit: °C, features: [distribution_circuit_4], enabled: true}
+  max_limitation_set_point_curve_radiator_mix_valve_4: {address: 240, format: s16, scale: 100, unit: °C, features: [distribution_circuit_4], enabled: true}
+  set_point_curve_y_coordinate_1_mix_valve_4_highest_outdoor_temperature: {address: 241, format: s16, scale: 100, unit: °C, features: [distribution_circuit_4]}
+  set_point_curve_y_coordinate_2_mix_valve_4: {address: 242, format: s16, scale: 100, unit: °C, features: [distribution_circuit_4]}
+  set_point_curve_y_coordinate_3_mix_valve_4: {address: 243, format: s16, scale: 100, unit: °C, features: [distribution_circuit_4]}
+  set_point_curve_y_coordinate_4_mix_valve_4: {address: 244, format: s16, scale: 100, unit: °C, features: [distribution_circuit_4]}
+  set_point_curve_y_coordinate_5_mix_valve_4: {address: 245, format: s16, scale: 100, unit: °C, features: [distribution_circuit_4]}
+  set_point_curve_y_coordinate_6_mix_valve_4: {address: 246, format: s16, scale: 100, unit: °C, features: [distribution_circuit_4]}
+  set_point_curve_y_coordinate_7_mix_valve_4_lowest_outdoor_temperature: {address: 247, format: s16, scale: 100, unit: °C, features: [distribution_circuit_4]}
+  min_limitation_set_point_curve_radiator_mix_valve_5: {address: 248, format: s16, scale: 100, unit: °C, features: [distribution_circuit_5], enabled: true}
+  max_limitation_set_point_curve_radiator_mix_valve_5: {address: 249, format: s16, scale: 100, unit: °C, features: [distribution_circuit_5], enabled: true}
+  set_point_curve_y_coordinate_1_mix_valve_5_highest_outdoor_temperature: {address: 250, format: s16, scale: 100, unit: °C, features: [distribution_circuit_5]}
+  set_point_curve_y_coordinate_2_mix_valve_5: {address: 251, format: s16, scale: 100, unit: °C, features: [distribution_circuit_5]}
+  set_point_curve_y_coordinate_3_mix_valve_5: {address: 252, format: s16, scale: 100, unit: °C, features: [distribution_circuit_5]}
+  set_point_curve_y_coordinate_4_mix_valve_5: {address: 253, format: s16, scale: 100, unit: °C, features: [distribution_circuit_5]}
+  set_point_curve_y_coordinate_5_mix_valve_5: {address: 254, format: s16, scale: 100, unit: °C, features: [distribution_circuit_5]}
+  set_point_curve_y_coordinate_6_mix_valve_5: {address: 255, format: s16, scale: 100, unit: °C, features: [distribution_circuit_5]}
+  set_point_curve_y_coordinate_7_mix_valve_5_lowest_outdoor_temperature: {address: 256, format: s16, scale: 100, unit: °C, features: [distribution_circuit_5]}
+  selected_mode_for_mixing_valve_2: {address: 305, installer: true, features: [distribution_circuit_2], options: {0: heat, 1: cool, 2: auto}}
+  desired_cooling_temperature_setpoint_mixing_valve_2: {address: 306, format: s16, scale: 100, unit: °C, features: [distribution_circuit_2]}
+  seasonal_cooling_temperature_outdoor_temp_mixing_valve_2: {address: 307, format: s16, scale: 100, unit: °C, features: [distribution_circuit_2]}
+  seasonal_heating_temperature_outdoor_temp_mixing_valve_2: {address: 308, format: s16, scale: 100, unit: °C, features: [distribution_circuit_2]}
+  selected_mode_for_mixing_valve_3: {address: 309, installer: true, features: [distribution_circuit_3], options: {0: heat, 1: cool, 2: auto}}
+  desired_cooling_temperature_setpoint_mixing_valve_3: {address: 310, format: s16, scale: 100, unit: °C, features: [distribution_circuit_3]}
+  seasonal_cooling_temperature_outdoor_temp_mixing_valve_3: {address: 311, format: s16, scale: 100, unit: °C, features: [distribution_circuit_3]}
+  seasonal_heating_temperature_outdoor_temp_mixing_valve_3: {address: 312, format: s16, scale: 100, unit: °C, features: [distribution_circuit_3]}
+  selected_mode_for_mixing_valve_4: {address: 313, installer: true, features: [distribution_circuit_4], options: {0: heat, 1: cool, 2: auto}}
+  desired_cooling_temperature_setpoint_mixing_valve_4: {address: 314, format: s16, scale: 100, unit: °C, features: [distribution_circuit_4]}
+  seasonal_cooling_temperature_outdoor_temp_mixing_valve_4: {address: 315, format: s16, scale: 100, unit: °C, features: [distribution_circuit_4]}
+  seasonal_heating_temperature_outdoor_temp_mixing_valve_4: {address: 316, format: s16, scale: 100, unit: °C, features: [distribution_circuit_4]}
+  selected_mode_for_mixing_valve_5: {address: 317, installer: true, features: [distribution_circuit_5], options: {0: heat, 1: cool, 2: auto}}
+  desired_cooling_temperature_setpoint_mixing_valve_5: {address: 318, format: s16, scale: 100, unit: °C, features: [distribution_circuit_5]}
+  seasonal_cooling_temperature_outdoor_temp_mixing_valve_5: {address: 319, format: s16, scale: 100, unit: °C, features: [distribution_circuit_5]}
+  seasonal_heating_temperature_outdoor_temp_mixing_valve_5: {address: 320, format: s16, scale: 100, unit: °C, features: [distribution_circuit_5]}
+  # Mega p. 21: immersion heater enable is Mega S-E only, which the profile cannot identify.
+  enabled_immersion_heater: {writable: false, category: diagnostic, features: [internal_immersion_heater]}
+  distribution_circuit_2_desired_room_temperature_setpoint: {address: 322, format: s16, scale: 100, unit: °C, category: null, features: [distribution_circuit_2]}
+  distribution_circuit_3_desired_room_temperature_setpoint: {address: 323, format: s16, scale: 100, unit: °C, category: null, features: [distribution_circuit_3]}
+  distribution_circuit_4_desired_room_temperature_setpoint: {address: 324, format: s16, scale: 100, unit: °C, category: null, features: [distribution_circuit_4]}
+  distribution_circuit_5_desired_room_temperature_setpoint: {address: 325, format: s16, scale: 100, unit: °C, category: null, features: [distribution_circuit_5]}
+
+coil:
+  enable_twc: {address: 12, features: [tap_water_controller], enabled: true}
+  enable_wcs: {address: 13, features: [water_circulation], enabled: true}
+  enable_mix_valve_2: {address: 16, features: [distribution_circuit_2], enabled: true}
+  enable_mix_valve_3: {address: 17, features: [distribution_circuit_3], enabled: true}
+  enable_mix_valve_4: {address: 18, features: [distribution_circuit_4], enabled: true}
+  enable_mix_valve_5: {address: 19, features: [distribution_circuit_5], enabled: true}
+  enable_dew_point_calculation: {address: 23, installer: true, features: [room_sensor, passive_cooling, active_cooling]}
+  enable_surplus_heat_chiller_no_borehole: {address: 29, installer: true, features: [surplus_heat]}
+  enable_surplus_heat_borehole_no_chiller: {address: 30, installer: true, features: [surplus_heat]}
+  enable_outdoor_temp_dependent_for_cooling_with_mixing_valve_2: {address: 43, installer: true, features: [distribution_circuit_2]}
+  enable_dew_point_calculation_on_mixing_valve_2: {address: 44, installer: true, features: [distribution_circuit_2]}
+  enable_outdoor_temp_dependent_for_heating_with_mixing_valve_2: {address: 45, installer: true, features: [distribution_circuit_2]}
+  enable_outdoor_temp_dependent_for_cooling_with_mixing_valve_3: {address: 46, installer: true, features: [distribution_circuit_3]}
+  enable_dew_point_calculation_on_mixing_valve_3: {address: 47, installer: true, features: [distribution_circuit_3]}
+  enable_outdoor_temp_dependent_for_heating_with_mixing_valve_3: {address: 48, installer: true, features: [distribution_circuit_3]}
+  enable_outdoor_temp_dependent_for_cooling_with_mixing_valve_4: {address: 49, installer: true, features: [distribution_circuit_4]}
+  enable_dew_point_calculation_on_mixing_valve_4: {address: 50, installer: true, features: [distribution_circuit_4]}
+  enable_outdoor_temp_dependent_for_heating_with_mixing_valve_4: {address: 51, installer: true, features: [distribution_circuit_4]}
+  enable_outdoor_temp_dependent_for_cooling_with_mixing_valve_5: {address: 52, installer: true, features: [distribution_circuit_5]}
+  enable_dew_point_calculation_on_mixing_valve_5: {address: 53, installer: true, features: [distribution_circuit_5]}
+  enable_outdoor_temp_dependent_for_heating_with_mixing_valve_5: {address: 54, installer: true, features: [distribution_circuit_5]}
+  enable_internal_brine_pump_to_start_when_cooling_is_active_for_mixing_valve_2: {address: 55, installer: true, features: [distribution_circuit_2]}
+  enable_internal_brine_pump_to_start_when_cooling_is_active_for_mixing_valve_3: {address: 56, installer: true, features: [distribution_circuit_3]}
+  enable_internal_brine_pump_to_start_when_cooling_is_active_for_mixing_valve_4: {address: 57, installer: true, features: [distribution_circuit_4]}
+  enable_internal_brine_pump_to_start_when_cooling_is_active_for_mixing_valve_5: {address: 58, installer: true, features: [distribution_circuit_5]}
+  external_brine_pump_control_enable_delta_control: {address: 63, installer: true, features: [external_brine_pump]}
+  external_brine_pump_control_intermediate_heat_exchanger: {address: 64, installer: true, features: [external_brine_pump]}
