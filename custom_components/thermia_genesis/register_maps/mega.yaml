@@ -1,0 +1,954 @@
+# Mega_Mega_E_Modbus_protocol_ACME01UG01202_Genesis_17_1_X029058en.pdf,
+# pp. 17, 28: Comfort wheel settings are transmitted with a +20 K offset.
+# p. 21: Immersion heater enable is Mega S-E only, which the profile cannot identify.
+comfort_wheel_setting:
+  unit: K
+  offset: -20
+active_step_internal_immersion_heater:
+  features: [internal_immersion_heater]
+  enabled: true
+enabled_immersion_heater:
+  writable: false
+  category: diagnostic
+  features: [internal_immersion_heater]
+surplus_heat_directional_valve_position:
+  features: [surplus_heat]
+
+# Mega protocol, p. 34 §6.2: TWC readings require the expansion module (EM).
+twc_supply_line_temperature: &optional_primary_temp_input
+  table: input
+  address: 95
+  features: [tap_water_controller]
+  enabled: true
+  format: s16
+  scale: 100
+  device_class: temperature
+  unit: °C
+  state_class: measurement
+twc_return_temperature:
+  <<: *optional_primary_temp_input
+  address: 96
+
+# Additional input registers from the Thermia 17.1 address lists and subsystem tables.
+external_brine_pump_control_brine_in_temperature: &optional_diagnostic_temp_input
+  <<: *optional_primary_temp_input
+  address: 31
+  category: diagnostic
+  features: [external_brine_pump]
+external_brine_pump_control_brine_out_temperature:
+  <<: *optional_diagnostic_temp_input
+  address: 32
+external_brine_pump_control_pump_speed_in_percent: &optional_percent_input
+  table: input
+  address: 33
+  category: diagnostic
+  features: [external_brine_pump]
+  enabled: true
+  scale: 100
+  unit: '%'
+  state_class: measurement
+hot_water_directional_valve_position:
+  table: input
+  address: 47
+  category: diagnostic
+  enabled: false
+  unit: '%'
+  state_class: measurement
+software_version_major: &diagnostic_input
+  table: input
+  address: 57
+  category: diagnostic
+  enabled: false
+software_version_minor:
+  <<: *diagnostic_input
+  address: 58
+software_version_micro:
+  <<: *diagnostic_input
+  address: 59
+wcs_valve_position:
+  <<: *optional_percent_input
+  address: 85
+  features: [water_circulation]
+twc_valve_position:
+  <<: *optional_percent_input
+  address: 86
+  features: [tap_water_controller]
+mix_valve_2_position:
+  <<: *optional_percent_input
+  address: 87
+  features: [distribution_circuit_2]
+mix_valve_3_position:
+  <<: *optional_percent_input
+  address: 88
+  features: [distribution_circuit_3]
+mix_valve_4_position:
+  <<: *optional_percent_input
+  address: 89
+  features: [distribution_circuit_4]
+mix_valve_5_position:
+  <<: *optional_percent_input
+  address: 90
+  features: [distribution_circuit_5]
+dew_point_room:
+  <<: *optional_primary_temp_input
+  address: 91
+  features: [room_sensor, passive_cooling, active_cooling]
+  enabled: false
+cooling_supply_line_mix_valve_position:
+  <<: *optional_percent_input
+  address: 92
+  features: [passive_cooling, active_cooling]
+  enabled: false
+surplus_heat_fan_speed:
+  <<: *optional_percent_input
+  address: 93
+  features: [surplus_heat]
+pool_supply_line_mix_valve_position:
+  <<: *optional_percent_input
+  address: 94
+  features: [pool]
+  enabled: false
+wcs_return_line_temperature:
+  <<: *optional_primary_temp_input
+  address: 97
+  features: [water_circulation]
+twc_end_tank_temperature:
+  <<: *optional_primary_temp_input
+  address: 98
+mix_valve_2_supply_line_temperature:
+  <<: *optional_primary_temp_input
+  address: 99
+  features: [distribution_circuit_2]
+mix_valve_3_supply_line_temperature:
+  <<: *optional_primary_temp_input
+  address: 100
+  features: [distribution_circuit_3]
+mix_valve_4_supply_line_temperature:
+  <<: *optional_primary_temp_input
+  address: 101
+  features: [distribution_circuit_4]
+cooling_circuit_return_line_temperature:
+  <<: *optional_primary_temp_input
+  address: 103
+  features: [passive_cooling, active_cooling]
+cooling_tank_temperature:
+  <<: *optional_primary_temp_input
+  address: 104
+  features: [passive_cooling, active_cooling]
+  enabled: false
+cooling_tank_return_line_temperature:
+  <<: *optional_primary_temp_input
+  address: 105
+  features: [passive_cooling, active_cooling]
+  enabled: false
+mix_valve_5_supply_line_temperature:
+  <<: *optional_primary_temp_input
+  address: 107
+  features: [distribution_circuit_5]
+mix_valve_2_return_line_temperature:
+  <<: *optional_primary_temp_input
+  address: 109
+  features: [distribution_circuit_2]
+mix_valve_2_room_temperature:
+  <<: *optional_primary_temp_input
+  address: 110
+  features: [distribution_circuit_2]
+  enabled: false
+mix_valve_3_return_line_temperature:
+  <<: *optional_primary_temp_input
+  address: 111
+  features: [distribution_circuit_3]
+mix_valve_3_room_temperature:
+  <<: *optional_primary_temp_input
+  address: 112
+  features: [distribution_circuit_3]
+  enabled: false
+mix_valve_4_return_line_temperature:
+  <<: *optional_primary_temp_input
+  address: 113
+  features: [distribution_circuit_4]
+mix_valve_4_room_temperature:
+  <<: *optional_primary_temp_input
+  address: 114
+  features: [distribution_circuit_4]
+  enabled: false
+mix_valve_5_return_line_temperature:
+  <<: *optional_primary_temp_input
+  address: 115
+  features: [distribution_circuit_5]
+mix_valve_5_room_temperature:
+  <<: *optional_primary_temp_input
+  address: 116
+  features: [distribution_circuit_5]
+  enabled: false
+surplus_heat_return_line_temperature:
+  <<: *optional_primary_temp_input
+  address: 117
+  features: [surplus_heat]
+surplus_heat_supply_line_temperature:
+  <<: *optional_primary_temp_input
+  address: 118
+  features: [surplus_heat]
+p_value_for_gear_shifting_and_demand_calculation: &pid_input
+  table: input
+  address: 132
+  category: diagnostic
+  enabled: false
+  format: s16
+  scale: 100
+  state_class: measurement
+i_value_for_gear_shifting_and_demand_calculation:
+  <<: *pid_input
+  address: 133
+d_value_for_gear_shifting_and_demand_calculation:
+  <<: *pid_input
+  address: 134
+i_value_for_compressor_on_off_buffer_tank:
+  <<: *pid_input
+  address: 135
+  features: [buffer_tank]
+p_value_for_compressor_on_off_buffer_tank:
+  <<: *pid_input
+  address: 136
+  features: [buffer_tank]
+number_of_available_secondaries_legacy:
+  table: input
+  address: 144
+  category: diagnostic
+  features: [secondary_units]
+  enabled: true
+  state_class: measurement
+desired_temperature_distribution_circuit_mix_valve_2:
+  <<: *optional_primary_temp_input
+  address: 148
+  features: [distribution_circuit_2]
+desired_temperature_distribution_circuit_mix_valve_3:
+  <<: *optional_primary_temp_input
+  address: 149
+  features: [distribution_circuit_3]
+desired_temperature_distribution_circuit_mix_valve_4:
+  <<: *optional_primary_temp_input
+  address: 150
+  features: [distribution_circuit_4]
+desired_temperature_distribution_circuit_mix_valve_5:
+  <<: *optional_primary_temp_input
+  address: 151
+  features: [distribution_circuit_5]
+disconnect_hot_gas_end_tank:
+  table: input
+  address: 152
+  category: diagnostic
+  features: [hot_gas_water_heater]
+  enabled: true
+  options:
+    0: connected
+    1: disconnected
+legacy_heat_pump_compressor_running_bit_field: &optional_diagnostic_input
+  table: input
+  address: 153
+  category: diagnostic
+  features: [secondary_units]
+legacy_heat_pump_reporting_alarm_bit_field:
+  <<: *optional_diagnostic_input
+  address: 154
+legacy_heat_pump_start_signal_bit_field:
+  <<: *optional_diagnostic_input
+  address: 155
+legacy_heat_pump_tap_water_signal_bit_field:
+  <<: *optional_diagnostic_input
+  address: 156
+primary_unit_alarm_the_combined_output_of_all_class_e_alarms:
+  <<: *optional_diagnostic_input
+  address: 170
+primary_unit_alarm_general_legacy_heat_pump_alarm:
+  <<: *optional_diagnostic_input
+  address: 171
+primary_unit_alarm_the_primary_unit_can_not_communicate_with_the_corresponding_expansion_card_for_the_legacy_heat_pump:
+  <<: *optional_diagnostic_input
+  address: 173
+ventilation_test_status:
+  table: input
+  address: 413
+  category: diagnostic
+  features: [refrigerant_safety]
+  enabled: true
+  options:
+    65535: no_recorded_test
+    0: not_initiated
+    1: ventilation_test_in_progress
+    2: latest_ventilation_test_was_successful
+    3: latest_ventilation_test_failed
+surplus_heat_mixing_valve_position:
+  <<: *optional_percent_input
+  address: 414
+  features: [surplus_heat]
+distribution_circuit_2_humidity: &optional_humidity_input
+  table: input
+  address: 422
+  features: [distribution_circuit_2]
+  scale: 100
+  device_class: humidity
+  unit: '%'
+  state_class: measurement
+distribution_circuit_3_humidity:
+  <<: *optional_humidity_input
+  address: 423
+  features: [distribution_circuit_3]
+distribution_circuit_4_humidity:
+  <<: *optional_humidity_input
+  address: 424
+  features: [distribution_circuit_4]
+distribution_circuit_5_humidity:
+  <<: *optional_humidity_input
+  address: 425
+  features: [distribution_circuit_5]
+
+# Additional discrete registers from the Thermia 17.1 address lists and subsystem tables.
+alarm_active_class_e_legacy_secondary:
+  table: discrete
+  address: 4
+  category: diagnostic
+  features: [secondary_units]
+  device_class: problem
+mix_valve_2_supply_line_sensor_alarm: &disabled_discrete_alarm
+  table: discrete
+  address: 37
+  category: diagnostic
+  features: [distribution_circuit_2]
+  device_class: problem
+mix_valve_3_supply_line_sensor_alarm:
+  <<: *disabled_discrete_alarm
+  address: 38
+  features: [distribution_circuit_3]
+mix_valve_4_supply_line_sensor_alarm:
+  <<: *disabled_discrete_alarm
+  address: 39
+  features: [distribution_circuit_4]
+mix_valve_5_supply_line_sensor_alarm:
+  <<: *disabled_discrete_alarm
+  address: 40
+  features: [distribution_circuit_5]
+wcs_return_line_sensor_alarm:
+  <<: *disabled_discrete_alarm
+  address: 44
+  features: [water_circulation]
+twc_supply_line_sensor_alarm:
+  <<: *disabled_discrete_alarm
+  address: 45
+  features: [tap_water_controller]
+cooling_tank_sensor_alarm:
+  <<: *disabled_discrete_alarm
+  address: 46
+  features: [passive_cooling, active_cooling]
+cooling_circuit_return_line_sensor_alarm:
+  <<: *disabled_discrete_alarm
+  address: 48
+  features: [passive_cooling, active_cooling]
+twc_circulation_return_sensor_alarm:
+  <<: *disabled_discrete_alarm
+  address: 51
+  features: [tap_water_controller]
+twc_circulation_return_low_temperature_alarm:
+  <<: *disabled_discrete_alarm
+  address: 58
+  features: [tap_water_controller]
+twc_supply_low_temperature_alarm:
+  <<: *disabled_discrete_alarm
+  address: 59
+  features: [tap_water_controller]
+mix_valve_2_supply_temperature_deviation_alarm:
+  <<: *disabled_discrete_alarm
+  address: 61
+mix_valve_3_supply_temperature_deviation_alarm:
+  <<: *disabled_discrete_alarm
+  address: 62
+  features: [distribution_circuit_3]
+mix_valve_4_supply_temperature_deviation_alarm:
+  <<: *disabled_discrete_alarm
+  address: 63
+  features: [distribution_circuit_4]
+mix_valve_5_supply_temperature_deviation_alarm:
+  <<: *disabled_discrete_alarm
+  address: 64
+  features: [distribution_circuit_5]
+wcs_return_line_temperature_deviation_alarm:
+  <<: *disabled_discrete_alarm
+  address: 65
+  features: [water_circulation]
+cooling_tank_temperature_deviation_alarm:
+  <<: *disabled_discrete_alarm
+  address: 68
+  features: [passive_cooling, active_cooling]
+surplus_heat_temperature_deviation_alarm:
+  <<: *disabled_discrete_alarm
+  address: 69
+  features: [surplus_heat]
+humidity_room_sensor_alarm:
+  <<: *disabled_discrete_alarm
+  address: 70
+  features: [room_sensor, passive_cooling, active_cooling]
+surplus_heat_supply_line_sensor_alarm:
+  <<: *disabled_discrete_alarm
+  address: 71
+  features: [surplus_heat]
+surplus_heat_return_line_sensor_alarm:
+  <<: *disabled_discrete_alarm
+  address: 72
+  features: [surplus_heat]
+cooling_tank_return_line_sensor_alarm:
+  <<: *disabled_discrete_alarm
+  address: 73
+  features: [passive_cooling, active_cooling]
+tap_water_end_tank_sensor_alarm:
+  table: discrete
+  address: 81
+  category: diagnostic
+  enabled: false
+  device_class: problem
+hot_gas_circulation_pump_control_signal: &optional_running_signal
+  table: discrete
+  address: 213
+  category: diagnostic
+  features: [hot_gas_water_heater]
+  enabled: true
+  device_class: running
+twc_supply_line_circulation_pump_control_signal: &disabled_running_signal
+  table: discrete
+  address: 230
+  category: diagnostic
+  features: [tap_water_controller]
+  device_class: running
+wcs_regulation_control_signal:
+  <<: *disabled_running_signal
+  address: 232
+  features: [water_circulation]
+wcs_circulation_pump_control_signal:
+  <<: *disabled_running_signal
+  address: 233
+  features: [water_circulation]
+twc_end_tank_heater_control_signal:
+  <<: *disabled_running_signal
+  address: 234
+pool_circulation_pump_control_signal:
+  <<: *disabled_running_signal
+  address: 237
+  features: [pool]
+surplus_heat_circulation_pump_control_signal:
+  <<: *disabled_running_signal
+  address: 239
+  features: [surplus_heat]
+surplus_heat_regulation_control_signal:
+  <<: *disabled_running_signal
+  address: 241
+  features: [surplus_heat]
+# Mega protocol pp. 13, 36: the valve position with the cooling tank connected.
+passive_active_cooling_directional_valve_position_cooling_tank_connected:
+  table: discrete
+  address: 243
+  category: diagnostic
+  features: [passive_cooling, active_cooling]
+pool_regulation_control_signal:
+  <<: *disabled_running_signal
+  address: 244
+  features: [pool]
+refrigerant_safety_module_internal_failure_10248: &safety_discrete_alarm
+  <<: *disabled_discrete_alarm
+  address: 247
+  features: [refrigerant_safety]
+refrigerant_safety_module_internal_failure_10249:
+  <<: *safety_discrete_alarm
+  address: 248
+ventilation_test_failed_pressure_sensor_triggered_prior_to_started_test:
+  <<: *safety_discrete_alarm
+  address: 249
+ventilation_test_failed_pressure_sensor_did_not_trigger_during_the_test:
+  <<: *safety_discrete_alarm
+  address: 250
+refrigerant_leakage_detected:
+  <<: *safety_discrete_alarm
+  address: 251
+  device_class: safety
+refrigerant_leakage_sensor_failure:
+  <<: *safety_discrete_alarm
+  address: 252
+refrigerant_safety_module_communication_error:
+  <<: *safety_discrete_alarm
+  address: 253
+ventilation_test_failed:
+  <<: *safety_discrete_alarm
+  address: 254
+distribution_circuit_2_pump_control_signal:
+  <<: *disabled_running_signal
+  address: 270
+  features: [distribution_circuit_2]
+distribution_circuit_3_pump_control_signal:
+  <<: *disabled_running_signal
+  address: 271
+  features: [distribution_circuit_3]
+distribution_circuit_4_pump_control_signal:
+  <<: *disabled_running_signal
+  address: 272
+  features: [distribution_circuit_4]
+distribution_circuit_5_pump_control_signal:
+  <<: *disabled_running_signal
+  address: 273
+  features: [distribution_circuit_5]
+compressor_allowed_to_run_status:
+  table: discrete
+  address: 274
+  category: diagnostic
+  enabled: false
+
+# Additional holding registers from the Thermia 17.1 address lists and subsystem tables.
+twc_mix_valve_set_point: &enabled_feature_temp_setting
+  table: holding
+  address: 31
+  category: config
+  features: [tap_water_controller]
+  enabled: true
+  format: s16
+  scale: 100
+  device_class: temperature
+  unit: °C
+wcs_return_line_set_point:
+  <<: *enabled_feature_temp_setting
+  address: 32
+  features: [water_circulation]
+twc_mix_valve_lowest_allowed_opening_degree: &optional_opening_setting
+  table: holding
+  address: 33
+  installer: true
+  category: config
+  features: [tap_water_controller]
+  scale: 100
+  unit: '%'
+twc_mix_valve_highest_allowed_opening_degree:
+  <<: *optional_opening_setting
+  address: 34
+twc_start_temperature_immersion_heater: &optional_installer_temp_setting
+  table: holding
+  address: 35
+  installer: true
+  category: config
+  features: [tap_water_controller]
+  format: s16
+  scale: 100
+  device_class: temperature
+  unit: °C
+twc_stop_temperature_immersion_heater:
+  <<: *optional_installer_temp_setting
+  address: 37
+wcs_mix_valve_lowest_allowed_opening_degree:
+  <<: *optional_opening_setting
+  address: 38
+  features: [water_circulation]
+wcs_mix_valve_highest_allowed_opening_degree:
+  <<: *optional_opening_setting
+  address: 39
+  features: [water_circulation]
+mix_valve_2_lowest_allowed_opening_degree:
+  <<: *optional_opening_setting
+  address: 40
+  features: [distribution_circuit_2]
+mix_valve_2_highest_allowed_opening_degree:
+  <<: *optional_opening_setting
+  address: 41
+  features: [distribution_circuit_2]
+mix_valve_3_lowest_allowed_opening_degree:
+  <<: *optional_opening_setting
+  address: 42
+  features: [distribution_circuit_3]
+mix_valve_3_highest_allowed_opening_degree:
+  <<: *optional_opening_setting
+  address: 43
+  features: [distribution_circuit_3]
+mix_valve_4_lowest_allowed_opening_degree:
+  <<: *optional_opening_setting
+  address: 44
+  features: [distribution_circuit_4]
+mix_valve_4_highest_allowed_opening_degree:
+  <<: *optional_opening_setting
+  address: 45
+  features: [distribution_circuit_4]
+mix_valve_5_lowest_allowed_opening_degree:
+  <<: *optional_opening_setting
+  address: 46
+  features: [distribution_circuit_5]
+mix_valve_5_highest_allowed_opening_degree:
+  <<: *optional_opening_setting
+  address: 47
+  features: [distribution_circuit_5]
+# The address list gives % for this setpoint, but the surplus heat table
+# (p. 37) ties it to the surplus heat return temperature sensor (position 61).
+surplus_heat_chiller_set_point:
+  <<: *optional_installer_temp_setting
+  address: 48
+  features: [surplus_heat]
+surplus_heat_opening_degree_for_starting_fan_1: &surplus_opening_setting
+  <<: *optional_opening_setting
+  address: 51
+  features: [surplus_heat]
+surplus_heat_opening_degree_for_starting_fan_2:
+  <<: *surplus_opening_setting
+  address: 52
+surplus_heat_opening_degree_for_stopping_fan_1:
+  <<: *surplus_opening_setting
+  address: 53
+surplus_heat_opening_degree_for_stopping_fan_2:
+  <<: *surplus_opening_setting
+  address: 54
+surplus_heat_lowest_allowed_opening_degree:
+  <<: *surplus_opening_setting
+  address: 55
+surplus_heat_highest_allowed_opening_degree:
+  <<: *surplus_opening_setting
+  address: 56
+pool_mix_valve_lowest_allowed_opening_degree:
+  <<: *optional_opening_setting
+  address: 59
+  features: [pool]
+pool_mix_valve_highest_allowed_opening_degree:
+  <<: *optional_opening_setting
+  address: 60
+  features: [pool]
+hot_gas_pump_start_temperature_discharge_pipe:
+  <<: *optional_installer_temp_setting
+  address: 71
+  features: [hot_gas_water_heater]
+hot_gas_pump_lower_stop_limit_temperature_discharge_pipe:
+  <<: *optional_installer_temp_setting
+  address: 72
+  features: [hot_gas_water_heater]
+hot_gas_pump_upper_stop_limit_temperature_discharge_pipe:
+  <<: *optional_installer_temp_setting
+  address: 73
+  features: [hot_gas_water_heater]
+condenser_pump_minimum_speed_in_tap_water_operation:
+  table: holding
+  address: 89
+  installer: true
+  category: config
+  scale: 100
+  unit: '%'
+external_brine_pump_control_desired_delta_temperature:
+  table: holding
+  address: 121
+  installer: true
+  category: config
+  features: [external_brine_pump]
+  scale: 100
+  device_class: temperature_delta
+  unit: K
+external_brine_pump_control_minimum_speed:
+  <<: *optional_opening_setting
+  address: 122
+  features: [external_brine_pump]
+external_brine_pump_control_maximum_speed:
+  <<: *optional_opening_setting
+  address: 123
+  features: [external_brine_pump]
+min_limitation_set_point_curve_radiator_mix_valve_2:
+  <<: *enabled_feature_temp_setting
+  address: 199
+  features: [distribution_circuit_2]
+max_limitation_set_point_curve_radiator_mix_valve_2:
+  <<: *enabled_feature_temp_setting
+  address: 200
+  features: [distribution_circuit_2]
+set_point_curve_y_coordinate_1_mix_valve_2_highest_outdoor_temperature: &circuit_2_temp_setting
+  table: holding
+  address: 201
+  category: config
+  features: [distribution_circuit_2]
+  format: s16
+  scale: 100
+  device_class: temperature
+  unit: °C
+set_point_curve_y_coordinate_2_mix_valve_2:
+  <<: *circuit_2_temp_setting
+  address: 202
+set_point_curve_y_coordinate_3_mix_valve_2:
+  <<: *circuit_2_temp_setting
+  address: 203
+set_point_curve_y_coordinate_4_mix_valve_2:
+  <<: *circuit_2_temp_setting
+  address: 204
+set_point_curve_y_coordinate_5_mix_valve_2:
+  <<: *circuit_2_temp_setting
+  address: 205
+set_point_curve_y_coordinate_6_mix_valve_2:
+  <<: *circuit_2_temp_setting
+  address: 206
+set_point_curve_y_coordinate_7_mix_valve_2_lowest_outdoor_temperature:
+  <<: *circuit_2_temp_setting
+  address: 207
+min_limitation_set_point_curve_radiator_mix_valve_3:
+  <<: *enabled_feature_temp_setting
+  address: 208
+  features: [distribution_circuit_3]
+max_limitation_set_point_curve_radiator_mix_valve_3:
+  <<: *enabled_feature_temp_setting
+  address: 209
+  features: [distribution_circuit_3]
+set_point_curve_y_coordinate_1_mix_valve_3_highest_outdoor_temperature: &circuit_3_temp_setting
+  <<: *circuit_2_temp_setting
+  address: 210
+  features: [distribution_circuit_3]
+set_point_curve_y_coordinate_2_mix_valve_3:
+  <<: *circuit_3_temp_setting
+  address: 211
+set_point_curve_y_coordinate_3_mix_valve_3:
+  <<: *circuit_3_temp_setting
+  address: 212
+set_point_curve_y_coordinate_4_mix_valve_3:
+  <<: *circuit_3_temp_setting
+  address: 213
+set_point_curve_y_coordinate_5_mix_valve_3:
+  <<: *circuit_3_temp_setting
+  address: 214
+set_point_curve_y_coordinate_6_mix_valve_3:
+  <<: *circuit_3_temp_setting
+  address: 215
+set_point_curve_y_coordinate_7_mix_valve_3_lowest_outdoor_temperature:
+  <<: *circuit_3_temp_setting
+  address: 216
+min_limitation_set_point_curve_radiator_mix_valve_4:
+  <<: *enabled_feature_temp_setting
+  address: 239
+  features: [distribution_circuit_4]
+max_limitation_set_point_curve_radiator_mix_valve_4:
+  <<: *enabled_feature_temp_setting
+  address: 240
+  features: [distribution_circuit_4]
+set_point_curve_y_coordinate_1_mix_valve_4_highest_outdoor_temperature: &circuit_4_temp_setting
+  <<: *circuit_2_temp_setting
+  address: 241
+  features: [distribution_circuit_4]
+set_point_curve_y_coordinate_2_mix_valve_4:
+  <<: *circuit_4_temp_setting
+  address: 242
+set_point_curve_y_coordinate_3_mix_valve_4:
+  <<: *circuit_4_temp_setting
+  address: 243
+set_point_curve_y_coordinate_4_mix_valve_4:
+  <<: *circuit_4_temp_setting
+  address: 244
+set_point_curve_y_coordinate_5_mix_valve_4:
+  <<: *circuit_4_temp_setting
+  address: 245
+set_point_curve_y_coordinate_6_mix_valve_4:
+  <<: *circuit_4_temp_setting
+  address: 246
+set_point_curve_y_coordinate_7_mix_valve_4_lowest_outdoor_temperature:
+  <<: *circuit_4_temp_setting
+  address: 247
+min_limitation_set_point_curve_radiator_mix_valve_5:
+  <<: *enabled_feature_temp_setting
+  address: 248
+  features: [distribution_circuit_5]
+max_limitation_set_point_curve_radiator_mix_valve_5:
+  <<: *enabled_feature_temp_setting
+  address: 249
+  features: [distribution_circuit_5]
+set_point_curve_y_coordinate_1_mix_valve_5_highest_outdoor_temperature: &circuit_5_temp_setting
+  <<: *circuit_2_temp_setting
+  address: 250
+  features: [distribution_circuit_5]
+set_point_curve_y_coordinate_2_mix_valve_5:
+  <<: *circuit_5_temp_setting
+  address: 251
+set_point_curve_y_coordinate_3_mix_valve_5:
+  <<: *circuit_5_temp_setting
+  address: 252
+set_point_curve_y_coordinate_4_mix_valve_5:
+  <<: *circuit_5_temp_setting
+  address: 253
+set_point_curve_y_coordinate_5_mix_valve_5:
+  <<: *circuit_5_temp_setting
+  address: 254
+set_point_curve_y_coordinate_6_mix_valve_5:
+  <<: *circuit_5_temp_setting
+  address: 255
+set_point_curve_y_coordinate_7_mix_valve_5_lowest_outdoor_temperature:
+  <<: *circuit_5_temp_setting
+  address: 256
+selected_mode_for_mixing_valve_2: &optional_mixing_mode_setting
+  table: holding
+  address: 305
+  installer: true
+  category: config
+  features: [distribution_circuit_2]
+  options: &mixing_mode_options
+    0: heat
+    1: cool
+    2: auto
+desired_cooling_temperature_setpoint_mixing_valve_2:
+  <<: *circuit_2_temp_setting
+  address: 306
+seasonal_cooling_temperature_outdoor_temp_mixing_valve_2:
+  <<: *circuit_2_temp_setting
+  address: 307
+seasonal_heating_temperature_outdoor_temp_mixing_valve_2:
+  <<: *circuit_2_temp_setting
+  address: 308
+selected_mode_for_mixing_valve_3:
+  <<: *optional_mixing_mode_setting
+  address: 309
+  features: [distribution_circuit_3]
+desired_cooling_temperature_setpoint_mixing_valve_3:
+  <<: *circuit_3_temp_setting
+  address: 310
+seasonal_cooling_temperature_outdoor_temp_mixing_valve_3:
+  <<: *circuit_3_temp_setting
+  address: 311
+seasonal_heating_temperature_outdoor_temp_mixing_valve_3:
+  <<: *circuit_3_temp_setting
+  address: 312
+selected_mode_for_mixing_valve_4:
+  <<: *optional_mixing_mode_setting
+  address: 313
+  features: [distribution_circuit_4]
+desired_cooling_temperature_setpoint_mixing_valve_4:
+  <<: *circuit_4_temp_setting
+  address: 314
+seasonal_cooling_temperature_outdoor_temp_mixing_valve_4:
+  <<: *circuit_4_temp_setting
+  address: 315
+seasonal_heating_temperature_outdoor_temp_mixing_valve_4:
+  <<: *circuit_4_temp_setting
+  address: 316
+selected_mode_for_mixing_valve_5:
+  <<: *optional_mixing_mode_setting
+  address: 317
+  features: [distribution_circuit_5]
+desired_cooling_temperature_setpoint_mixing_valve_5:
+  <<: *circuit_5_temp_setting
+  address: 318
+seasonal_cooling_temperature_outdoor_temp_mixing_valve_5:
+  <<: *circuit_5_temp_setting
+  address: 319
+seasonal_heating_temperature_outdoor_temp_mixing_valve_5:
+  <<: *circuit_5_temp_setting
+  address: 320
+distribution_circuit_2_desired_room_temperature_setpoint: &zone_room_setpoint
+  table: holding
+  address: 322
+  features: [distribution_circuit_2]
+  format: s16
+  scale: 100
+  device_class: temperature
+  unit: °C
+distribution_circuit_3_desired_room_temperature_setpoint:
+  <<: *zone_room_setpoint
+  address: 323
+  features: [distribution_circuit_3]
+distribution_circuit_4_desired_room_temperature_setpoint:
+  <<: *zone_room_setpoint
+  address: 324
+  features: [distribution_circuit_4]
+distribution_circuit_5_desired_room_temperature_setpoint:
+  <<: *zone_room_setpoint
+  address: 325
+  features: [distribution_circuit_5]
+
+# Additional coil registers from the Thermia 17.1 address lists and subsystem tables.
+enable_twc: &enabled_feature_coil
+  table: coil
+  address: 12
+  category: config
+  features: [tap_water_controller]
+  enabled: true
+enable_wcs:
+  <<: *enabled_feature_coil
+  address: 13
+  features: [water_circulation]
+enable_mix_valve_2:
+  <<: *enabled_feature_coil
+  address: 16
+  features: [distribution_circuit_2]
+enable_mix_valve_3:
+  <<: *enabled_feature_coil
+  address: 17
+  features: [distribution_circuit_3]
+enable_mix_valve_4:
+  <<: *enabled_feature_coil
+  address: 18
+  features: [distribution_circuit_4]
+enable_mix_valve_5:
+  <<: *enabled_feature_coil
+  address: 19
+  features: [distribution_circuit_5]
+enable_dew_point_calculation: &optional_installer_coil
+  table: coil
+  address: 23
+  installer: true
+  category: config
+  features: [room_sensor, passive_cooling, active_cooling]
+enable_surplus_heat_chiller_no_borehole:
+  <<: *optional_installer_coil
+  address: 29
+  features: [surplus_heat]
+enable_surplus_heat_borehole_no_chiller:
+  <<: *optional_installer_coil
+  address: 30
+  features: [surplus_heat]
+enable_outdoor_temp_dependent_for_cooling_with_mixing_valve_2: &circuit_2_installer_coil
+  <<: *optional_installer_coil
+  address: 43
+  features: [distribution_circuit_2]
+enable_dew_point_calculation_on_mixing_valve_2:
+  <<: *circuit_2_installer_coil
+  address: 44
+enable_outdoor_temp_dependent_for_heating_with_mixing_valve_2:
+  <<: *circuit_2_installer_coil
+  address: 45
+enable_outdoor_temp_dependent_for_cooling_with_mixing_valve_3: &circuit_3_installer_coil
+  <<: *optional_installer_coil
+  address: 46
+  features: [distribution_circuit_3]
+enable_dew_point_calculation_on_mixing_valve_3:
+  <<: *circuit_3_installer_coil
+  address: 47
+enable_outdoor_temp_dependent_for_heating_with_mixing_valve_3:
+  <<: *circuit_3_installer_coil
+  address: 48
+enable_outdoor_temp_dependent_for_cooling_with_mixing_valve_4: &circuit_4_installer_coil
+  <<: *optional_installer_coil
+  address: 49
+  features: [distribution_circuit_4]
+enable_dew_point_calculation_on_mixing_valve_4:
+  <<: *circuit_4_installer_coil
+  address: 50
+enable_outdoor_temp_dependent_for_heating_with_mixing_valve_4:
+  <<: *circuit_4_installer_coil
+  address: 51
+enable_outdoor_temp_dependent_for_cooling_with_mixing_valve_5: &circuit_5_installer_coil
+  <<: *optional_installer_coil
+  address: 52
+  features: [distribution_circuit_5]
+enable_dew_point_calculation_on_mixing_valve_5:
+  <<: *circuit_5_installer_coil
+  address: 53
+enable_outdoor_temp_dependent_for_heating_with_mixing_valve_5:
+  <<: *circuit_5_installer_coil
+  address: 54
+enable_internal_brine_pump_to_start_when_cooling_is_active_for_mixing_valve_2:
+  <<: *circuit_2_installer_coil
+  address: 55
+enable_internal_brine_pump_to_start_when_cooling_is_active_for_mixing_valve_3:
+  <<: *circuit_3_installer_coil
+  address: 56
+enable_internal_brine_pump_to_start_when_cooling_is_active_for_mixing_valve_4:
+  <<: *circuit_4_installer_coil
+  address: 57
+enable_internal_brine_pump_to_start_when_cooling_is_active_for_mixing_valve_5:
+  <<: *circuit_5_installer_coil
+  address: 58
+external_brine_pump_control_enable_delta_control:
+  <<: *optional_installer_coil
+  address: 63
+  features: [external_brine_pump]
+external_brine_pump_control_intermediate_heat_exchanger:
+  <<: *optional_installer_coil
+  address: 64
+  features: [external_brine_pump]
