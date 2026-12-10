@@ -1,0 +1,15 @@
+{
+  "domain": "thermia_genesis",
+  "name": "Thermia Genesis",
+  "categories": ["climate.heat_pumps_air_conditioning"],
+  "codeowners": ["@Sopsy"],
+  "config_flow": true,
+  "connectivity": ["modbus"],
+  "dependencies": ["modbus"],
+  "documentation": "https://github.com/Sopsy/ha-thermia-genesis#readme",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/Sopsy/ha-thermia-genesis/issues",
+  "loggers": ["modbus_connection", "tmodbus"],
+  "version": "0.1.0"
+}

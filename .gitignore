@@ -1,0 +1,12 @@
+/docs/
+/.idea/
+/*.iml
+/.venv/
+/.venv-ha/
+/.venv-python/
+/.coverage*
+/.mypy_cache/
+/.pytest_cache/
+/.ruff_cache/
+*.py[cod]
+__pycache__/
