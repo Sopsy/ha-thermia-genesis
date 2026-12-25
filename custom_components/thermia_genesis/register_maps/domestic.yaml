@@ -53,3 +53,78 @@ enable_hgw:
   installer: true
   category: config
   features: [hot_gas_water_heater]
+
+# Energy statistics shown on the display. No Thermia address list documents them.
+# Decoded against the display of a pump with firmware 17.1.11:
+# https://github.com/klconsultancy/python-thermia-genesis/issues/33
+# Both 12-month windows roll per month, so the values can drop: no state class.
+statistics_heat_additional_heater_energy_months_1_12: &statistics_energy_input
+  table: input
+  address: 348
+  category: diagnostic
+  enabled: false
+  format: kwh_mwh
+  device_class: energy
+  unit: kWh
+  precision: 0
+statistics_heat_consumed_electricity_months_1_12:
+  <<: *statistics_energy_input
+  address: 350
+statistics_heat_delivered_energy_months_1_12:
+  <<: *statistics_energy_input
+  address: 352
+statistics_heat_cop_months_1_12: &statistics_cop_input
+  table: input
+  address: 354
+  category: diagnostic
+  enabled: false
+  scale: 10
+  precision: 1
+statistics_heat_natural_source_energy_months_1_12:
+  <<: *statistics_energy_input
+  address: 355
+statistics_hot_water_additional_heater_energy_months_1_12:
+  <<: *statistics_energy_input
+  address: 357
+statistics_hot_water_consumed_electricity_months_1_12:
+  <<: *statistics_energy_input
+  address: 359
+statistics_hot_water_delivered_energy_months_1_12:
+  <<: *statistics_energy_input
+  address: 361
+statistics_hot_water_cop_months_1_12:
+  <<: *statistics_cop_input
+  address: 363
+statistics_hot_water_natural_source_energy_months_1_12:
+  <<: *statistics_energy_input
+  address: 364
+statistics_heat_additional_heater_energy_months_13_24:
+  <<: *statistics_energy_input
+  address: 380
+statistics_heat_consumed_electricity_months_13_24:
+  <<: *statistics_energy_input
+  address: 382
+statistics_heat_delivered_energy_months_13_24:
+  <<: *statistics_energy_input
+  address: 384
+statistics_heat_cop_months_13_24:
+  <<: *statistics_cop_input
+  address: 386
+statistics_heat_natural_source_energy_months_13_24:
+  <<: *statistics_energy_input
+  address: 387
+statistics_hot_water_additional_heater_energy_months_13_24:
+  <<: *statistics_energy_input
+  address: 389
+statistics_hot_water_consumed_electricity_months_13_24:
+  <<: *statistics_energy_input
+  address: 391
+statistics_hot_water_delivered_energy_months_13_24:
+  <<: *statistics_energy_input
+  address: 393
+statistics_hot_water_cop_months_13_24:
+  <<: *statistics_cop_input
+  address: 395
+statistics_hot_water_natural_source_energy_months_13_24:
+  <<: *statistics_energy_input
+  address: 396

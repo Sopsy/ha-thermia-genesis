@@ -1062,6 +1062,66 @@
           "disable_immersion_heater": "Disable immersion heater",
           "internal_immersion_heater_enabled": "Internal immersion heater enabled"
         }
+      },
+      "statistics_heat_additional_heater_energy_months_1_12": {
+        "name": "Heat additional heater energy months 1–12"
+      },
+      "statistics_heat_consumed_electricity_months_1_12": {
+        "name": "Heat consumed electricity months 1–12"
+      },
+      "statistics_heat_delivered_energy_months_1_12": {
+        "name": "Heat delivered energy months 1–12"
+      },
+      "statistics_heat_cop_months_1_12": {
+        "name": "Heat COP months 1–12"
+      },
+      "statistics_heat_natural_source_energy_months_1_12": {
+        "name": "Heat natural source energy months 1–12"
+      },
+      "statistics_hot_water_additional_heater_energy_months_1_12": {
+        "name": "Hot water additional heater energy months 1–12"
+      },
+      "statistics_hot_water_consumed_electricity_months_1_12": {
+        "name": "Hot water consumed electricity months 1–12"
+      },
+      "statistics_hot_water_delivered_energy_months_1_12": {
+        "name": "Hot water delivered energy months 1–12"
+      },
+      "statistics_hot_water_cop_months_1_12": {
+        "name": "Hot water COP months 1–12"
+      },
+      "statistics_hot_water_natural_source_energy_months_1_12": {
+        "name": "Hot water natural source energy months 1–12"
+      },
+      "statistics_heat_additional_heater_energy_months_13_24": {
+        "name": "Heat additional heater energy months 13–24"
+      },
+      "statistics_heat_consumed_electricity_months_13_24": {
+        "name": "Heat consumed electricity months 13–24"
+      },
+      "statistics_heat_delivered_energy_months_13_24": {
+        "name": "Heat delivered energy months 13–24"
+      },
+      "statistics_heat_cop_months_13_24": {
+        "name": "Heat COP months 13–24"
+      },
+      "statistics_heat_natural_source_energy_months_13_24": {
+        "name": "Heat natural source energy months 13–24"
+      },
+      "statistics_hot_water_additional_heater_energy_months_13_24": {
+        "name": "Hot water additional heater energy months 13–24"
+      },
+      "statistics_hot_water_consumed_electricity_months_13_24": {
+        "name": "Hot water consumed electricity months 13–24"
+      },
+      "statistics_hot_water_delivered_energy_months_13_24": {
+        "name": "Hot water delivered energy months 13–24"
+      },
+      "statistics_hot_water_cop_months_13_24": {
+        "name": "Hot water COP months 13–24"
+      },
+      "statistics_hot_water_natural_source_energy_months_13_24": {
+        "name": "Hot water natural source energy months 13–24"
       }
     },
     "select": {

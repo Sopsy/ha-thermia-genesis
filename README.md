@@ -98,7 +98,7 @@ The combined counters and the combined COP include every interval, also defrost,
 
 The per-demand **Power output**, **Power consumption**, and **Natural source power** sensors show the live value while the top active demand is theirs (anti-legionella counts as hot water, passive and active cooling as cooling) and `0 W` otherwise, so they do not become `unknown` while another demand runs. During defrost, manual operation, standby, or idle they all read `0 W`, and together they never exceed their **(combined)** sensor. **Power output (combined)** and **Power consumption (combined)** are the heat pump's own readings. All power sensors, including the electric meter, report in `W` so they can share a graph.
 
-Modbus provides live power, not the historical energy counters on the Thermia display. Home Assistant estimates energy between successful polls, skips gaps longer than 30 seconds, and saves the totals across restarts. It cannot backfill energy from before tracking began or while disconnected.
+Thermia documents live power over Modbus, but not the historical energy statistics on the display. On Domestic, the diagnostic **months 1–12** and **months 13–24** sensors read those statistics from undocumented registers and are disabled by default. Both windows roll per month, so their values can drop. For the cumulative `kWh` sensors, Home Assistant estimates energy between successful polls, skips gaps longer than 30 seconds, and saves the totals across restarts. It cannot backfill energy from before tracking began or while disconnected.
 
 ### Example: Notify when an alarm starts
 

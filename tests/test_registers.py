@@ -284,6 +284,11 @@ def test_decoding_and_display_precision() -> None:
     assert domestic["power_output_combined"].decode([1336]) == 13360
     assert domestic["operational_mode"].decode([65535]) is None
     assert mega["comfort_wheel_setting"].decode([2250]) == 2.5
+    # Energy statistics hold the kWh below 1000 first, then whole MWh.
+    delivered = domestic["statistics_heat_delivered_energy_months_1_12"]
+    assert delivered.decode([233, 7]) == 7233
+    assert delivered.decode([999, 0]) == 999
+    assert domestic["statistics_heat_cop_months_1_12"].decode([67]) == 6.7
     # 200.0 °C means a missing sensor, but only on temperature inputs.
     assert domestic["outdoor_temperature"].decode([20000]) is None
     assert domestic["outdoor_temperature_sensor_bms"].decode([20000]) == 200.0

@@ -90,11 +90,13 @@ class Format(StrEnum):
     S16 = "s16"
     U32_LSW = "u32_lsw"
     U32_MSW = "u32_msw"
+    # Undocumented energy statistics: kWh below 1000, then whole MWh.
+    KWH_MWH = "kwh_mwh"
 
     @property
     def width(self) -> int:
         """Return the number of addresses used by one value."""
-        return 2 if self in (Format.U32_LSW, Format.U32_MSW) else 1
+        return 2 if self in (Format.U32_LSW, Format.U32_MSW, Format.KWH_MWH) else 1
 
 
 @dataclass(frozen=True, slots=True)
@@ -159,6 +161,8 @@ class Register:
             value |= int(data[1]) << 16
         elif self.format is Format.U32_MSW:
             value = (value << 16) | int(data[1])
+        elif self.format is Format.KWH_MWH:
+            value += int(data[1]) * 1000
         if self.options:
             return next((option for raw, option in self.options if raw == value), None)
         native = self._to_native_value(value)
