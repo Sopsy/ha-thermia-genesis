@@ -33,6 +33,7 @@ from custom_components.thermia_genesis.registers import (
     is_int,
     is_number,
     load_map,
+    plan_reads,
 )
 
 REGISTER_FIELDS = frozenset(
@@ -284,11 +285,6 @@ def test_decoding_and_display_precision() -> None:
     assert domestic["power_output_combined"].decode([1336]) == 13360
     assert domestic["operational_mode"].decode([65535]) is None
     assert mega["comfort_wheel_setting"].decode([2250]) == 2.5
-    # Energy statistics hold the kWh below 1000 first, then whole MWh.
-    delivered = domestic["statistics_heat_delivered_energy_months_1_12"]
-    assert delivered.decode([233, 7]) == 7233
-    assert delivered.decode([999, 0]) == 999
-    assert domestic["statistics_heat_cop_months_1_12"].decode([67]) == 6.7
     # 200.0 °C means a missing sensor, but only on temperature inputs.
     assert domestic["outdoor_temperature"].decode([20000]) is None
     assert domestic["outdoor_temperature_sensor_bms"].decode([20000]) == 200.0
@@ -312,3 +308,60 @@ def test_shared_smart_grid_mode_and_meter_categories() -> None:
     assert domestic["electric_meter_l1_power"].category is None
     assert domestic["electric_meter_kwh_total"].category is None
     assert domestic["electric_meter_l1_current"].category == "diagnostic"
+
+
+# Input registers of a reference pump (firmware 17.1.11) and the values its display
+# showed: https://github.com/klconsultancy/python-thermia-genesis/issues/33
+ENERGY_STATISTICS = {
+    "heat_additional_heater_energy_months_1_12": (348, (0, 0), 0),
+    "heat_consumed_electricity_months_1_12": (350, (87, 1), 1087),
+    "heat_delivered_energy_months_1_12": (352, (233, 7), 7233),
+    "heat_cop_months_1_12": (354, (67,), 6.7),
+    "heat_natural_source_energy_months_1_12": (355, (234, 6), 6234),
+    "hot_water_additional_heater_energy_months_1_12": (357, (39, 0), 39),
+    "hot_water_consumed_electricity_months_1_12": (359, (621, 0), 621),
+    "hot_water_delivered_energy_months_1_12": (361, (981, 1), 1981),
+    "hot_water_cop_months_1_12": (363, (32,), 3.2),
+    "hot_water_natural_source_energy_months_1_12": (364, (390, 1), 1390),
+    "heat_additional_heater_energy_months_13_24": (380, (0, 0), 0),
+    "heat_consumed_electricity_months_13_24": (382, (196, 1), 1196),
+    "heat_delivered_energy_months_13_24": (384, (934, 7), 7934),
+    "heat_cop_months_13_24": (386, (66,), 6.6),
+    "heat_natural_source_energy_months_13_24": (387, (868, 6), 6868),
+    "hot_water_additional_heater_energy_months_13_24": (389, (39, 0), 39),
+    "hot_water_consumed_electricity_months_13_24": (391, (667, 0), 667),
+    "hot_water_delivered_energy_months_13_24": (393, (75, 2), 2075),
+    "hot_water_cop_months_13_24": (395, (31,), 3.1),
+    "hot_water_natural_source_energy_months_13_24": (396, (453, 1), 1453),
+}
+
+
+def test_energy_statistics_match_reference_display() -> None:
+    statistics = {
+        register.key.removeprefix("statistics_"): register
+        for register in load_map(Profile.DOMESTIC)
+        if register.key.startswith("statistics_")
+    }
+    assert set(statistics) == set(ENERGY_STATISTICS)
+    for key, (address, raw, value) in ENERGY_STATISTICS.items():
+        register = statistics[key]
+        assert (register.table, register.address) == (Table.INPUT, address), key
+        assert register.format.width == len(raw), key
+        assert register.decode(raw) == value, key
+        # Undocumented, so opt-in. The windows roll per month, so values can drop.
+        assert not register.enabled and not register.writable, key
+        assert register.category == "diagnostic", key
+        assert register.state_class is None, key
+        is_cop = "_cop_" in key
+        assert register.unit == (None if is_cop else "kWh"), key
+        assert register.device_class == (None if is_cop else "energy"), key
+        assert register.precision == (1 if is_cop else 0), key
+    # Each 12-month window is one request.
+    assert [
+        (block.table, block.address, block.count)
+        for block in plan_reads(statistics.values())
+    ] == [(Table.INPUT, 348, 18), (Table.INPUT, 380, 18)]
+    # Only verified on the Domestic models.
+    assert not any(
+        register.key.startswith("statistics_") for register in load_map(Profile.MEGA)
+    )

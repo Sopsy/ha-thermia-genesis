@@ -1610,3 +1610,54 @@ async def test_heat_curve_setpoints_name_their_outdoor_temperature(
         state_of(hass, y1_id).attributes["friendly_name"]
         == "Thermia Genesis Mixing valve 1 curve Y1 setpoint (17 °C)"
     )
+
+
+async def test_energy_statistics_are_opt_in_and_may_be_rejected(
+    hass: HomeAssistant, controller: Controller
+) -> None:
+    controller.inputs = {352: 233, 353: 7, 354: 67, 382: 196, 383: 1}
+    entry = result_entry(await configure(hass, controller))
+    registry = er.async_get(hass)
+    delivered_id, cop_id, previous_id = (
+        require_entity_id(hass, entry, "sensor", f"statistics_heat_{key}")
+        for key in (
+            "delivered_energy_months_1_12",
+            "cop_months_1_12",
+            "consumed_electricity_months_13_24",
+        )
+    )
+
+    # Undocumented registers are neither shown nor polled until a user enables them.
+    for entity_id in (delivered_id, cop_id, previous_id):
+        assert reg_entry_of(registry, entity_id).disabled
+        assert hass.states.get(entity_id) is None
+    assert not controller.polled(4, 352)
+    assert not controller.polled(4, 382)
+
+    for entity_id in (delivered_id, cop_id, previous_id):
+        registry.async_update_entity(entity_id, disabled_by=None)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    delivered = state_of(hass, delivered_id)
+    assert float(delivered.state) == 7233
+    assert delivered.attributes["unit_of_measurement"] == "kWh"
+    assert delivered.attributes["device_class"] == "energy"
+    assert "state_class" not in delivered.attributes
+    assert delivered.attributes["friendly_name"].startswith(
+        "Thermia Genesis Heat delivered energy months"
+    )
+    assert float(state_of(hass, cop_id).state) == 6.7
+    assert float(state_of(hass, previous_id).state) == 1196
+
+    # A new month can lower the rolling total.
+    controller.inputs |= {352: 156}
+    await entry.runtime_data.async_refresh()
+    assert float(state_of(hass, delivered_id).state) == 7156
+
+    # A controller without these registers only loses the affected sensors.
+    controller.rejected = {(4, address) for address in range(348, 366)}
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    assert state_of(hass, delivered_id).state == STATE_UNAVAILABLE
+    assert state_of(hass, cop_id).state == STATE_UNAVAILABLE
+    assert float(state_of(hass, previous_id).state) == 1196
+    outdoor_id = require_entity_id(hass, entry, "sensor", "outdoor_temperature")
+    assert float(state_of(hass, outdoor_id).state) == -5
